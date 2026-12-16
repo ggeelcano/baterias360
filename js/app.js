@@ -20,6 +20,8 @@ function lineaDatos(p) {
   if (p.en) a.push(p.en + ' A');
   return a.join(' · ');
 }
+// misma URL que genera _tools/paginas.mjs
+const slug = p => `${p.n} ${p.ah ? p.ah + "ah" : ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const medTxt = p => p.d ? `${p.d[0]} × ${p.d[1]} × ${p.d[2]} mm` : '';
 
 // ---------- búsqueda ----------
@@ -58,7 +60,7 @@ function tarjeta(p) {
     ${d3}
     <button type="button" class="prod__foto" data-ficha="${p.id}" aria-label="Ver ficha de ${esc(p.n)}"><img src="img/p/${p.id}.webp" alt="" width="360" height="360" loading="lazy"></button>
     <p class="prod__marca">${esc(p.m)}${p.tec ? `<span class="etq-tec">${p.tec}</span>` : ''}</p>
-    <h3><button type="button" data-ficha="${p.id}">${esc(p.n)}</button></h3>
+    <h3><a href="bateria/${slug(p)}.html" data-ficha="${p.id}">${esc(p.n)}</a></h3>
     <p class="prod__datos">${lineaDatos(p)}${pol}</p>
     <p class="prod__med">${medTxt(p) || '&nbsp;'}</p>
     <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span><button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button></div>
@@ -183,6 +185,7 @@ function abrirFicha(id, v = '3d') {
     filaDato('Positivo', polLargo(p)) + filaDato('Tecnología', p.tec ? (p.tec === 'AGM' || p.tec === 'EFB' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional') +
     filaDato('Peso', p.kg && String(p.kg).replace('.', ',') + ' kg') + filaDato('Garantía', p.gar ? p.gar + (p.gar === 1 ? ' año' : ' años') : 'Oficial del fabricante');
   $('#ficha-cant').value = 1;
+  $('#ficha-pag').href = `bateria/${slug(p)}.html`;
   $('#ficha-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${p.ah} Ah) le vale a mi coche? Marca, modelo y año: `)}`;
   if (!ficha.open) ficha.showModal();
   sug.hidden = true;
@@ -195,7 +198,10 @@ ficha.addEventListener('click', e => { if (e.target === ficha) ficha.close(); })
 $('#ficha-anadir').addEventListener('click', () => { anadir(actual.id, Math.max(1, Math.min(20, +$('#ficha-cant').value || 1))); ficha.close(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ficha]');
-  if (b) { abrirFicha(+b.dataset.ficha, b.dataset.vista || '3d'); return; }
+  if (b) {
+    if (b.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button)) return;
+    e.preventDefault(); abrirFicha(+b.dataset.ficha, b.dataset.vista || '3d'); return;
+  }
   const a = e.target.closest('[data-anadir]');
   if (a) anadir(+a.dataset.anadir, 1);
   const c = e.target.closest('[data-cerrar]');
@@ -250,6 +256,8 @@ $('#cesta-pedir').addEventListener('click', () => {
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
 });
 pintarCesta();
+// desde las páginas de cada batería se llega con /#cesta
+if (location.hash === '#cesta' && cesta.length) { dCesta.showModal(); history.replaceState(null, '', location.pathname); }
 
 // ---------- formularios a WhatsApp ----------
 $('#form-dom').addEventListener('submit', e => {
