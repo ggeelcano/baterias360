@@ -1,0 +1,272 @@
+// Tienda: buscador, filtros, ficha con 3D, carrito y formularios a WhatsApp.
+import { PRODUCTOS, CAT_TXT } from './datos.js';
+
+const WA = '34617491515';
+const ENVIO = 9.95;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const porId = Object.fromEntries(PRODUCTOS.map(p => [p.id, p]));
+const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const gl = document.documentElement.classList.contains('gl');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- datos de cada batería en texto ----------
+const polTxt = p => p.pol ? `+ ${p.pol === 'derecha' ? 'dcha.' : 'izq.'}` : '';
+function lineaDatos(p) {
+  const a = [];
+  if (p.v === 6) a.push('6 V');
+  if (p.ah) a.push(p.ah + ' Ah');
+  if (p.en) a.push(p.en + ' A');
+  return a.join(' · ');
+}
+const medTxt = p => p.d ? `${p.d[0]} × ${p.d[1]} × ${p.d[2]} mm` : '';
+
+// ---------- búsqueda ----------
+function coincide(p, q) {
+  if (!q) return true;
+  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${p.ah} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec}`);
+  const tSin = t.replace(/[\s.-]/g, '');
+  return norm(q).split(' ').every(w => t.includes(w) || tSin.includes(w.replace(/[\s.-]/g, '')));
+}
+
+// ---------- catálogo y filtros ----------
+const F = { cat: 'coche', q: '', marca: '', ah: '', pol: '', ss: false, orden: 'dest' };
+const DEST = [165, 166, 167, 203, 268, 288, 297]; // las que tienen destacadas en su portada actual
+const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V' };
+const POR_PAG = 12;
+let mostrados = POR_PAG;
+const lista = $('#productos'), resultado = $('#resultado'), verMas = $('#ver-mas');
+
+function filtrar() {
+  let r = PRODUCTOS.filter(p => (F.q ? true : p.cat === F.cat));
+  if (F.q) r = r.filter(p => coincide(p, F.q));
+  if (F.marca) r = r.filter(p => p.m === F.marca);
+  if (F.ah) { const [a, b] = F.ah.split('-').map(Number); r = r.filter(p => p.ah >= a && p.ah <= b); }
+  if (F.pol) r = r.filter(p => p.pol === F.pol);
+  if (F.ss) r = r.filter(p => p.tec === 'AGM' || p.tec === 'EFB');
+  const o = F.orden;
+  const dest = p => { const i = DEST.indexOf(p.id); return i < 0 ? 99 : i; };
+  r.sort((a, b) => o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr));
+  return r;
+}
+
+function tarjeta(p) {
+  const d3 = gl && p.d ? `<button type="button" class="prod__3d" data-ficha="${p.id}" data-vista="3d" aria-label="Ver ${esc(p.n)} en 3D"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>3D</button>` : '';
+  const pol = p.pol ? ` · <span class="prod__pol"><i aria-hidden="true">+</i>${p.pol === 'derecha' ? 'derecha' : 'izquierda'}</span>` : '';
+  return `<li class="prod">
+    ${d3}
+    <button type="button" class="prod__foto" data-ficha="${p.id}" aria-label="Ver ficha de ${esc(p.n)}"><img src="img/p/${p.id}.webp" alt="" width="360" height="360" loading="lazy"></button>
+    <p class="prod__marca">${esc(p.m)}${p.tec ? `<span class="etq-tec">${p.tec}</span>` : ''}</p>
+    <h3><button type="button" data-ficha="${p.id}">${esc(p.n)}</button></h3>
+    <p class="prod__datos">${lineaDatos(p)}${pol}</p>
+    <p class="prod__med">${medTxt(p) || '&nbsp;'}</p>
+    <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span><button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button></div>
+  </li>`;
+}
+
+function pintar(reset = true) {
+  if (reset) mostrados = POR_PAG;
+  const r = filtrar();
+  lista.innerHTML = r.slice(0, mostrados).map(tarjeta).join('');
+  const donde = F.q ? `baterías para «${esc(F.q)}» en todo el catálogo` : EN_TXT[F.cat];
+  resultado.innerHTML = r.length ? (F.q ? `${r.length} ${r.length === 1 ? 'batería' : 'baterías'} para «${esc(F.q)}» en todo el catálogo` : `${r.length} ${EN_TXT[F.cat]}`) : `No hay ${donde} con esos filtros. Prueba a quitar alguno o <a href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, busco una batería: ' + (F.q || ''))}" target="_blank" rel="noopener">pregúntanos por WhatsApp</a>.`;
+  verMas.hidden = r.length <= mostrados;
+  $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
+}
+
+// marcas del desplegable
+$('#f-marca').insertAdjacentHTML('beforeend', [...new Set(PRODUCTOS.map(p => p.m))].sort().map(m => `<option>${esc(m)}</option>`).join(''));
+// cuántas hay de cada tipo
+$$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => p.cat === el.dataset.cuenta).length; el.textContent = n + ' modelos'; });
+
+$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; $('#f-q').value = ''; pintar(); }));
+$('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); pintar(); });
+$('#f-marca').addEventListener('change', e => { F.marca = e.target.value; pintar(); });
+$('#f-ah').addEventListener('change', e => { F.ah = e.target.value; pintar(); });
+$('#f-pol').addEventListener('change', e => { F.pol = e.target.value; pintar(); });
+$('#f-orden').addEventListener('change', e => { F.orden = e.target.value; pintar(); });
+$('#f-ss').addEventListener('change', e => { F.ss = e.target.checked; pintar(); });
+verMas.addEventListener('click', () => { mostrados += POR_PAG * 2; pintar(false); });
+
+function irATienda(cat, extra = {}) {
+  if (cat) F.cat = cat;
+  F.q = extra.q || ''; $('#f-q').value = F.q;
+  if ('marca' in extra) { F.marca = extra.marca; $('#f-marca').value = extra.marca; }
+  pintar();
+  cerrarMenu();
+  $('#tienda').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+$$('a[data-cat]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); irATienda(a.dataset.cat); }));
+$$('[data-marca]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.marca;
+  const cat = PRODUCTOS.find(p => p.m === m && p.cat === 'coche') ? 'coche' : PRODUCTOS.find(p => p.m === m).cat;
+  irATienda(cat, { marca: m });
+}));
+
+// ---------- buscador de la cabecera con sugerencias ----------
+const qCab = $('#q-cab'), sug = $('#sugerencias');
+let sugIdx = -1;
+function sugerir() {
+  const q = qCab.value.trim();
+  if (q.length < 2) { sug.hidden = true; qCab.setAttribute('aria-expanded', 'false'); return; }
+  const r = PRODUCTOS.filter(p => coincide(p, q)).slice(0, 6);
+  sug.innerHTML = r.length
+    ? r.map((p, i) => `<li role="option" id="sug-${i}" aria-selected="false"><button type="button" data-ficha="${p.id}" tabindex="-1"><img src="img/p/${p.id}.webp" alt=""><span>${esc(p.n)}<small>${lineaDatos(p)}${p.pol ? ' · ' + polTxt(p) : ''}</small></span><b>${eur(p.pr)}</b></button></li>`).join('')
+    : `<li class="vacio">No encontramos «${esc(q)}». Pulsa Intro para buscar en todo el catálogo.</li>`;
+  sug.hidden = false; qCab.setAttribute('aria-expanded', 'true'); sugIdx = -1;
+}
+qCab.addEventListener('input', sugerir);
+qCab.addEventListener('keydown', e => {
+  const items = $$('li[role=option]', sug);
+  if (!items.length || sug.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute('aria-selected', String(i === sugIdx)));
+    qCab.setAttribute('aria-activedescendant', items[sugIdx].id);
+  } else if (e.key === 'Enter' && sugIdx >= 0) { e.preventDefault(); $('button', items[sugIdx]).click(); }
+  else if (e.key === 'Escape') { sug.hidden = true; }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.busca')) sug.hidden = true; });
+$('#busca-cab').addEventListener('submit', e => { e.preventDefault(); sug.hidden = true; const q = qCab.value.trim(); irATienda(null, { q }); });
+
+// ---------- menú del móvil ----------
+const menu = $('#menu'), bMenu = $('#abrir-menu');
+function cerrarMenu() { menu.classList.remove('abierto'); bMenu.setAttribute('aria-expanded', 'false'); bMenu.setAttribute('aria-label', 'Abrir menú'); }
+bMenu.addEventListener('click', () => {
+  const ab = !menu.classList.contains('abierto');
+  menu.classList.toggle('abierto', ab); bMenu.setAttribute('aria-expanded', String(ab)); bMenu.setAttribute('aria-label', ab ? 'Cerrar menú' : 'Abrir menú');
+});
+$$('#menu a').forEach(a => a.addEventListener('click', cerrarMenu));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
+
+// ---------- ficha ----------
+const ficha = $('#ficha');
+let actual = null, visor = null, vista = '3d';
+function filaDato(k, v) { return v ? `<tr><th scope="row">${k}</th><td>${v}</td></tr>` : ''; }
+function polLargo(p) {
+  if (!p.pol) return 'Consúltanos';
+  const camion = p.cat === 'camion' || (p.cat === 'nautica' && p.d && p.d[0] >= 500);
+  return camion ? `A la ${p.pol} (mirando el lado de los bornes)` : `A la ${p.pol} (con los bornes hacia ti)`;
+}
+async function ponerVista(v) {
+  vista = v;
+  const con3d = gl && actual.d;
+  if (!con3d) vista = 'foto';
+  $$('.ficha__vistas [data-vista]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vista === vista)));
+  $('.ficha__vistas').hidden = !con3d;
+  $('#visor').hidden = vista !== '3d';
+  $('#ficha-foto').hidden = vista !== 'foto';
+  const nota = $('#ficha-nota');
+  if (vista === '3d') {
+    nota.textContent = 'Medidas reales de la ficha. El color es orientativo; la batería que recibes es la de la foto.';
+    try {
+      visor = visor || await import('./visor3d.js');
+      visor.mostrarBateria($('#visor'), actual);
+    } catch (e) { console.warn(e); ponerVista('foto'); }
+  } else {
+    nota.textContent = actual.d ? '' : 'De este modelo no tenemos las medidas en la ficha: pregúntanos y te las damos.';
+    visor && visor.pararVisor();
+  }
+}
+function abrirFicha(id, v = '3d') {
+  const p = porId[id]; if (!p) return;
+  actual = p;
+  $('#ficha-marca').textContent = `${p.m} · ${CAT_TXT[p.cat]}`;
+  $('#ficha-t').textContent = p.n;
+  $('#ficha-precio').textContent = eur(p.pr);
+  const f = $('#ficha-foto'); f.src = `img/p/${p.id}.webp`; f.alt = p.n;
+  $('#ficha-datos').innerHTML =
+    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && p.ah + ' Ah') +
+    filaDato('Arranque en frío', p.en && p.en + ' A (EN)') + filaDato('Medidas', medTxt(p) ? medTxt(p) + '<br><small>largo × ancho × alto</small>' : 'Consúltanos') +
+    filaDato('Positivo', polLargo(p)) + filaDato('Tecnología', p.tec ? (p.tec === 'AGM' || p.tec === 'EFB' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional') +
+    filaDato('Peso', p.kg && String(p.kg).replace('.', ',') + ' kg') + filaDato('Garantía', p.gar ? p.gar + (p.gar === 1 ? ' año' : ' años') : 'Oficial del fabricante');
+  $('#ficha-cant').value = 1;
+  $('#ficha-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${p.ah} Ah) le vale a mi coche? Marca, modelo y año: `)}`;
+  if (!ficha.open) ficha.showModal();
+  sug.hidden = true;
+  ponerVista(v);
+}
+$$('.ficha__vistas [data-vista]').forEach(b => b.addEventListener('click', () => ponerVista(b.dataset.vista)));
+$('#ver-frente').addEventListener('click', () => visor && visor.verDeFrente());
+ficha.addEventListener('close', () => { if (!ficha.open && visor) visor.pararVisor(); });
+ficha.addEventListener('click', e => { if (e.target === ficha) ficha.close(); });
+$('#ficha-anadir').addEventListener('click', () => { anadir(actual.id, Math.max(1, Math.min(20, +$('#ficha-cant').value || 1))); ficha.close(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ficha]');
+  if (b) { abrirFicha(+b.dataset.ficha, b.dataset.vista || '3d'); return; }
+  const a = e.target.closest('[data-anadir]');
+  if (a) anadir(+a.dataset.anadir, 1);
+  const c = e.target.closest('[data-cerrar]');
+  if (c) c.closest('dialog').close();
+});
+
+// ---------- carrito ----------
+let cesta = [];
+try { cesta = JSON.parse(localStorage.getItem('sb-cesta') || '[]').filter(l => porId[l.id]); } catch (e) {}
+const dCesta = $('#cesta');
+function guardar() { try { localStorage.setItem('sb-cesta', JSON.stringify(cesta)); } catch (e) {} }
+function sumas() { const sub = cesta.reduce((s, l) => s + porId[l.id].pr * l.c, 0); return { sub, tot: sub + (cesta.length ? ENVIO : 0), n: cesta.reduce((s, l) => s + l.c, 0) }; }
+function pintarCesta() {
+  const { sub, tot, n } = sumas();
+  $('#cuenta-cesta').textContent = n;
+  $('#total-cab').textContent = n ? eur(sub) : 'Vacío';
+  $('#cesta-lista').innerHTML = cesta.length ? cesta.map(l => {
+    const p = porId[l.id];
+    return `<li><img src="img/p/${p.id}.webp" alt=""><div><div class="n">${esc(p.n)}</div><div class="cant"><button type="button" data-cant="${p.id}" data-d="-1" aria-label="Quitar una">−</button><span aria-label="Cantidad">${l.c}</span><button type="button" data-cant="${p.id}" data-d="1" aria-label="Añadir una">+</button></div><button type="button" class="quitar" data-quitar="${p.id}">Quitar</button></div><div class="p">${eur(p.pr * l.c)}</div></li>`;
+  }).join('') : '<li class="cesta__vacia">Tu carrito está vacío.</li>';
+  $('#cesta-pie').hidden = !cesta.length;
+  $('#cesta-sub').textContent = eur(sub);
+  $('#cesta-total').textContent = eur(tot);
+  const ent = $('#c-entrega').value;
+  $('#cesta-pie p:nth-child(2) b').textContent = ent === 'envio' ? eur(ENVIO) : 'A consultar';
+  $('#cesta-pie p:nth-child(2) span').textContent = ent === 'envio' ? 'Envío (península)' : ent === 'tienda' ? 'Recogida en tienda' : 'Cambio a domicilio';
+  $('#cesta-total').textContent = eur(ent === 'envio' ? tot : sub);
+}
+let tAviso = 0;
+function anadir(id, c) {
+  const l = cesta.find(x => x.id === id);
+  if (l) l.c = Math.min(20, l.c + c); else cesta.push({ id, c });
+  guardar(); pintarCesta();
+  const av = $('#aviso-cesta');
+  av.textContent = `Añadida al carrito: ${porId[id].n}`;
+  av.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => av.classList.remove('ver'), 2600);
+}
+$('#abrir-cesta').addEventListener('click', () => { pintarCesta(); dCesta.showModal(); });
+dCesta.addEventListener('click', e => {
+  if (e.target === dCesta) { dCesta.close(); return; }
+  const b = e.target.closest('[data-cant]');
+  if (b) { const l = cesta.find(x => x.id === +b.dataset.cant); l.c = Math.max(1, Math.min(20, l.c + +b.dataset.d)); guardar(); pintarCesta(); }
+  const q = e.target.closest('[data-quitar]');
+  if (q) { cesta = cesta.filter(x => x.id !== +q.dataset.quitar); guardar(); pintarCesta(); }
+});
+$('#c-entrega').addEventListener('change', pintarCesta);
+$('#cesta-pedir').addEventListener('click', () => {
+  const ent = $('#c-entrega');
+  const { sub, tot } = sumas();
+  const lineas = cesta.map(l => `- ${l.c} × ${porId[l.id].n} (${eur(porId[l.id].pr * l.c)})`).join('\n');
+  const txt = `Hola, quiero hacer este pedido:\n${lineas}\nEntrega: ${ent.options[ent.selectedIndex].text}\nTotal: ${eur(ent.value === 'envio' ? tot : sub)}${ent.value === 'envio' ? ' con envío' : ''}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+});
+pintarCesta();
+
+// ---------- formularios a WhatsApp ----------
+$('#form-dom').addEventListener('submit', e => {
+  e.preventDefault();
+  const txt = `Hola, necesito un cambio de batería a domicilio.\nCoche: ${$('#d-coche').value}\nPueblo: ${$('#d-pueblo').value}${$('#d-nota').value ? '\nQué le pasa: ' + $('#d-nota').value : ''}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+});
+$('#form-emp').addEventListener('submit', e => {
+  e.preventDefault();
+  const txt = `Hola, quiero presupuesto de mantenimiento y regeneración de baterías.\nEmpresa: ${$('#e-emp').value}\nTeléfono: ${$('#e-tel').value}${$('#e-maq').value ? '\nMáquinas: ' + $('#e-maq').value : ''}${$('#e-num').value ? '\nNº de baterías: ' + $('#e-num').value : ''}`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+});
+
+// altura real de la cabecera (para la portada pegajosa)
+const cab = $('.cab');
+const altoCab = () => document.documentElement.style.setProperty('--cab-h', cab.offsetHeight + 'px');
+altoCab(); addEventListener('resize', altoCab);
+
+pintar();
+window.sbTienda = { abrirFicha, F, pintar };
