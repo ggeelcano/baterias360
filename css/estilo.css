@@ -60,7 +60,7 @@ p{margin:0 0 1em}
 .cab__cuenta{position:absolute;left:16px;top:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--azul);color:#fff;font-size:.72rem;line-height:19px;text-align:center}
 .cab__menu{display:none}
 .menu{background:var(--azul)}
-.menu__ul{display:flex;list-style:none;margin:0;padding:0;gap:0}
+.menu__ul{display:flex;list-style:none;margin:0;padding:0;gap:0;overflow-x:auto;scrollbar-width:none}
 .menu__ul a{display:block;padding:14px 16px;color:#fff;font-weight:600;text-decoration:none;font-size:.95rem;white-space:nowrap}
 .menu__ul li:first-child a{padding-left:0}
 .menu__ul a:hover{background:var(--azul2)}
@@ -121,7 +121,7 @@ p{margin:0 0 1em}
 .e-medidor.bajo i{background:linear-gradient(90deg,var(--rojo) var(--cap,100%),#e3e6ec var(--cap,100%))}
 
 /* categorías */
-.cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .cats a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 14px 18px;border:1px solid var(--linea);border-radius:var(--r);text-decoration:none;color:var(--tx);background:#fff;transition:border-color .15s,box-shadow .15s}
 .cats a:hover{border-color:var(--azul);box-shadow:0 6px 18px rgba(20,30,60,.08)}
 .cats img{width:100%;max-width:200px;aspect-ratio:1;object-fit:contain}
@@ -283,6 +283,9 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
 .aviso-cesta.ver{transform:translate(-50%,0)}
 
 /* ---------- tableta ---------- */
+@media (max-width:1399px) and (min-width:1101px){
+  .menu__ul a{padding:14px 11px;font-size:.92rem}
+}
 @media (max-width:1100px){
   .cab__in{gap:18px}
   .cab__tel span,.cab__wa span{display:none}
@@ -338,10 +341,12 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
   .con-3d .e-medidor{right:12px;bottom:auto;top:calc(50% - 64px);width:170px;padding:8px 10px}
   .e-medidor b{font-size:1.05rem}
   .cats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .cats li:last-child:nth-child(odd){grid-column:1/-1}
   .cats a{padding:10px 8px 12px}
   .cats b{font-size:.95rem;text-align:center}
   .filtros__fila{grid-template-columns:1fr 1fr;padding:12px;gap:10px}
   .filtros__tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .filtros__tabs button:last-child:nth-child(odd){grid-column:1/-1}
   .filtros__tabs button{padding:11px 8px;font-size:.9rem;white-space:normal;border-bottom-width:3px}
   .e-celda{display:none}
   .productos{grid-template-columns:repeat(2,1fr);gap:10px}

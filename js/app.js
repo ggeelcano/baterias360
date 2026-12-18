@@ -16,18 +16,19 @@ const polTxt = p => p.pol ? `+ ${p.pol === 'derecha' ? 'dcha.' : 'izq.'}` : '';
 function lineaDatos(p) {
   const a = [];
   if (p.v === 6) a.push('6 V');
-  if (p.ah) a.push(p.ah + ' Ah');
+  if (p.ah) a.push(String(p.ah).replace('.', ',') + ' Ah');
   if (p.en) a.push(p.en + ' A');
   return a.join(' · ');
 }
 // misma URL que genera _tools/paginas.mjs
 const slug = p => `${p.n} ${p.ah ? p.ah + "ah" : ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const tecTxt = p => p.tec ? ((p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional';
 const medTxt = p => p.d ? `${p.d[0]} × ${p.d[1]} × ${p.d[2]} mm` : '';
 
 // ---------- búsqueda ----------
 function coincide(p, q) {
   if (!q) return true;
-  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${p.ah} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec}`);
+  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${String(p.ah).replace('.', ',')} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec} ${p.eq || ''}`);
   const tSin = t.replace(/[\s.-]/g, '');
   return norm(q).split(' ').every(w => t.includes(w) || tSin.includes(w.replace(/[\s.-]/g, '')));
 }
@@ -35,7 +36,7 @@ function coincide(p, q) {
 // ---------- catálogo y filtros ----------
 const F = { cat: 'coche', q: '', marca: '', ah: '', pol: '', ss: false, orden: 'dest' };
 const DEST = [165, 166, 167, 203, 268, 288, 297]; // las que tienen destacadas en su portada actual
-const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V' };
+const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V' };
 const POR_PAG = 12;
 let mostrados = POR_PAG;
 const lista = $('#productos'), resultado = $('#resultado'), verMas = $('#ver-mas');
@@ -46,10 +47,10 @@ function filtrar() {
   if (F.marca) r = r.filter(p => p.m === F.marca);
   if (F.ah) { const [a, b] = F.ah.split('-').map(Number); r = r.filter(p => p.ah >= a && p.ah <= b); }
   if (F.pol) r = r.filter(p => p.pol === F.pol);
-  if (F.ss) r = r.filter(p => p.tec === 'AGM' || p.tec === 'EFB');
+  if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto');
   const o = F.orden;
   const dest = p => { const i = DEST.indexOf(p.id); return i < 0 ? 99 : i; };
-  r.sort((a, b) => o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr));
+  r.sort((a, b) => (!!a.ag - !!b.ag) || (o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr)));
   return r;
 }
 
@@ -63,7 +64,7 @@ function tarjeta(p) {
     <h3><a href="bateria/${slug(p)}.html" data-ficha="${p.id}">${esc(p.n)}</a></h3>
     <p class="prod__datos">${lineaDatos(p)}${pol}</p>
     <p class="prod__med">${medTxt(p) || '&nbsp;'}</p>
-    <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span><button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button></div>
+    <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span>${p.ag ? `<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿cuándo os entra la ${p.n}?`)}" target="_blank" rel="noopener">Agotada</a>` : `<button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button>`}</div>
   </li>`;
 }
 
@@ -74,6 +75,7 @@ function pintar(reset = true) {
   const donde = F.q ? `baterías para «${esc(F.q)}» en todo el catálogo` : EN_TXT[F.cat];
   resultado.innerHTML = r.length ? (F.q ? `${r.length} ${r.length === 1 ? 'batería' : 'baterías'} para «${esc(F.q)}» en todo el catálogo` : `${r.length} ${EN_TXT[F.cat]}`) : `No hay ${donde} con esos filtros. Prueba a quitar alguno o <a href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, busco una batería: ' + (F.q || ''))}" target="_blank" rel="noopener">pregúntanos por WhatsApp</a>.`;
   verMas.hidden = r.length <= mostrados;
+  $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto';
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
 }
 
@@ -177,16 +179,18 @@ function abrirFicha(id, v = '3d') {
   actual = p;
   $('#ficha-marca').textContent = `${p.m} · ${CAT_TXT[p.cat]}`;
   $('#ficha-t').textContent = p.n;
-  $('#ficha-precio').textContent = eur(p.pr);
+  $('#ficha-precio').textContent = eur(p.pr) + (p.ag ? ' · agotada' : '');
+  $('#ficha-anadir').disabled = !!p.ag;
   const f = $('#ficha-foto'); f.src = `img/p/${p.id}.webp`; f.alt = p.n;
   $('#ficha-datos').innerHTML =
-    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && p.ah + ' Ah') +
+    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && String(p.ah).replace('.', ',') + ' Ah') +
     filaDato('Arranque en frío', p.en && p.en + ' A (EN)') + filaDato('Medidas', medTxt(p) ? medTxt(p) + '<br><small>largo × ancho × alto</small>' : 'Consúltanos') +
-    filaDato('Positivo', polLargo(p)) + filaDato('Tecnología', p.tec ? (p.tec === 'AGM' || p.tec === 'EFB' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional') +
+    filaDato('Positivo', polLargo(p)) + filaDato('Tecnología', tecTxt(p)) +
     filaDato('Peso', p.kg && String(p.kg).replace('.', ',') + ' kg') + filaDato('Garantía', p.gar ? p.gar + (p.gar === 1 ? ' año' : ' años') : 'Oficial del fabricante');
   $('#ficha-cant').value = 1;
   $('#ficha-pag').href = `bateria/${slug(p)}.html`;
-  $('#ficha-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${p.ah} Ah) le vale a mi coche? Marca, modelo y año: `)}`;
+  $('#ficha-wa').textContent = `¿Es la de tu ${p.cat === 'moto' ? 'moto' : 'coche'}? Pregúntanos por WhatsApp`;
+  $('#ficha-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${String(p.ah).replace('.', ',')} Ah) le vale a mi ${p.cat === 'moto' ? 'moto' : 'coche'}? Marca, modelo y año: `)}`;
   if (!ficha.open) ficha.showModal();
   sug.hidden = true;
   ponerVista(v);
@@ -232,6 +236,7 @@ function pintarCesta() {
 }
 let tAviso = 0;
 function anadir(id, c) {
+  if (porId[id] && porId[id].ag) return;
   const l = cesta.find(x => x.id === id);
   if (l) l.c = Math.min(20, l.c + c); else cesta.push({ id, c });
   guardar(); pintarCesta();
