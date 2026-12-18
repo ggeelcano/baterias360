@@ -192,7 +192,7 @@ p{margin:0 0 1em}
 .tarjetas .enlace{margin:auto 18px 18px;align-self:flex-start}
 
 /* marcas */
-.marcas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.marcas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .marcas li{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:18px;display:flex;flex-direction:column}
 .marcas img{height:34px;width:auto;max-width:190px;object-fit:contain;object-position:left center;margin:6px 0 16px}
 .marcas p{color:var(--gris);font-size:.93rem}
@@ -295,7 +295,7 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
   .filtros__fila{grid-template-columns:1fr 1fr 1fr}
   .campo--q{grid-column:1/-1}
   .con-3d .e-paso h1{font-size:2.4rem}
-  .marcas{grid-template-columns:repeat(2,1fr)}
+  .marcas{grid-template-columns:repeat(3,1fr)}
 }
 
 /* ---------- móvil ---------- */
