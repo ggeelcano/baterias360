@@ -1,5 +1,6 @@
-// Tienda: buscador, filtros, ficha con 3D, carrito y formularios a WhatsApp.
+// Tienda: banner, marcas y gamas, buscador, filtros, ficha, carrito y pedido.
 import { PRODUCTOS, CAT_TXT } from './datos.js';
+import { gama, porOrden, ORDEN_MARCAS, ORDEN_GAMAS, ESCAPARATE } from './gamas.js';
 
 const WA = '34617491515';
 const ENVIO = 9.95;
@@ -34,8 +35,8 @@ function coincide(p, q) {
 }
 
 // ---------- catálogo y filtros ----------
-const F = { cat: 'coche', q: '', marca: '', ah: '', pol: '', ss: false, orden: 'dest' };
-const DEST = [165, 166, 167, 203, 268, 288, 297]; // las que tienen destacadas en su portada actual
+const F = { cat: 'coche', q: '', marca: '', gama: '', ah: '', pol: '', ss: false, orden: 'dest' };
+const DEST = [165, 166, 167, 203, 268, 288, 297]; // las más vendidas, primero
 const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V' };
 const POR_PAG = 12;
 let mostrados = POR_PAG;
@@ -45,6 +46,7 @@ function filtrar() {
   let r = PRODUCTOS.filter(p => (F.q ? true : p.cat === F.cat));
   if (F.q) r = r.filter(p => coincide(p, F.q));
   if (F.marca) r = r.filter(p => p.m === F.marca);
+  if (F.gama && !F.q) r = r.filter(p => gama(p) === F.gama);
   if (F.ah) { const [a, b] = F.ah.split('-').map(Number); r = r.filter(p => p.ah >= a && p.ah <= b); }
   if (F.pol) r = r.filter(p => p.pol === F.pol);
   if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto');
@@ -55,10 +57,8 @@ function filtrar() {
 }
 
 function tarjeta(p) {
-  const d3 = gl && p.d ? `<button type="button" class="prod__3d" data-ficha="${p.id}" data-vista="3d" aria-label="Ver ${esc(p.n)} en 3D"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>3D</button>` : '';
   const pol = p.pol ? ` · <span class="prod__pol"><i aria-hidden="true">+</i>${p.pol === 'derecha' ? 'derecha' : 'izquierda'}</span>` : '';
   return `<li class="prod">
-    ${d3}
     <button type="button" class="prod__foto" data-ficha="${p.id}" aria-label="Ver ficha de ${esc(p.n)}"><img src="img/p/${p.id}.webp" alt="" width="360" height="360" loading="lazy"></button>
     <p class="prod__marca">${esc(p.m)}${p.tec ? `<span class="etq-tec">${p.tec}</span>` : ''}</p>
     <h3><a href="bateria/${slug(p)}.html" data-ficha="${p.id}">${esc(p.n)}</a></h3>
@@ -77,16 +77,35 @@ function pintar(reset = true) {
   verMas.hidden = r.length <= mostrados;
   $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto';
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
+  pintarFichas();
 }
 
-// marcas del desplegable
-$('#f-marca').insertAdjacentHTML('beforeend', [...new Set(PRODUCTOS.map(p => p.m))].sort().map(m => `<option>${esc(m)}</option>`).join(''));
+// botones de marca y de gama: solo los que existen en la categoría elegida
+function pintarFichas() {
+  const deCat = PRODUCTOS.filter(p => p.cat === F.cat);
+  const marcas = [...new Set(deCat.map(p => p.m))].sort(porOrden(ORDEN_MARCAS));
+  const boton = (tipo, v, t, n) => `<button type="button" data-${tipo}="${esc(v)}" aria-pressed="${F[tipo === 'fm' ? 'marca' : 'gama'] === v}">${esc(t)}${n ? ` <small>${n}</small>` : ''}</button>`;
+  const fm = $('#f-marcas'), fg = $('#f-gamas');
+  fm.hidden = !!F.q || marcas.length < 2;
+  fm.innerHTML = '<span>Marca</span>' + boton('fm', '', 'Todas') + marcas.map(m => boton('fm', m, m, deCat.filter(p => p.m === m).length)).join('');
+  const conMarca = deCat.filter(p => !F.marca || p.m === F.marca);
+  const gamas = [...new Set(conMarca.map(gama))].sort(porOrden(ORDEN_GAMAS));
+  // en coche y camión cada marca tiene sus gamas: salen al elegir la marca. En moto el tipo vale para todas.
+  fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica');
+  fg.innerHTML = `<span>${F.cat === 'moto' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
+}
+$('.filtros').addEventListener('click', e => {
+  const b = e.target.closest('[data-fm],[data-fg]'); if (!b) return;
+  if ('fm' in b.dataset) { F.marca = b.dataset.fm; F.gama = ''; } else F.gama = b.dataset.fg;
+  const s = 'fm' in b.dataset ? `[data-fm="${b.dataset.fm}"]` : `[data-fg="${b.dataset.fg}"]`;
+  pintar(); $(s) && $(s).focus({ preventScroll: true });
+});
+
 // cuántas hay de cada tipo
 $$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => p.cat === el.dataset.cuenta).length; el.textContent = n + ' modelos'; });
 
-$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; $('#f-q').value = ''; pintar(); }));
+$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; $('#f-q').value = ''; pintar(); }));
 $('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); pintar(); });
-$('#f-marca').addEventListener('change', e => { F.marca = e.target.value; pintar(); });
 $('#f-ah').addEventListener('change', e => { F.ah = e.target.value; pintar(); });
 $('#f-pol').addEventListener('change', e => { F.pol = e.target.value; pintar(); });
 $('#f-orden').addEventListener('change', e => { F.orden = e.target.value; pintar(); });
@@ -96,17 +115,47 @@ verMas.addEventListener('click', () => { mostrados += POR_PAG * 2; pintar(false)
 function irATienda(cat, extra = {}) {
   if (cat) F.cat = cat;
   F.q = extra.q || ''; $('#f-q').value = F.q;
-  if ('marca' in extra) { F.marca = extra.marca; $('#f-marca').value = extra.marca; }
+  F.marca = extra.marca || ''; F.gama = extra.gama || '';
+  F.ah = F.pol = ''; F.ss = false; $('#f-ah').value = $('#f-pol').value = ''; $('#f-ss').checked = false;
   pintar();
   cerrarMenu();
   $('#tienda').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-$$('a[data-cat]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); irATienda(a.dataset.cat); }));
-$$('[data-marca]').forEach(b => b.addEventListener('click', () => {
-  const m = b.dataset.marca;
-  const cat = PRODUCTOS.find(p => p.m === m && p.cat === 'coche') ? 'coche' : PRODUCTOS.find(p => p.m === m).cat;
-  irATienda(cat, { marca: m });
-}));
+// marcas y gamas de la portada: foto real, desde qué precio y a su parte del catálogo
+const desde = l => Math.min(...l.filter(p => !p.ag && !p.aux).map(p => p.pr)); // las auxiliares pequeñas no cuentan
+for (const ul of $$('[data-gamas]')) {
+  ul.innerHTML = ESCAPARATE[ul.dataset.gamas].map(([t, cat, g, foto, tx]) => {
+    const m = cat === 'moto' ? tx : ul.dataset.gamas;
+    const l = PRODUCTOS.filter(p => p.cat === cat && p.m === m && (!g || gama(p) === g));
+    if (!l.length) return '';
+    return `<li><button type="button" data-marca="${m}" data-cat="${cat}" data-gama="${g}"><img src="img/${typeof foto === 'number' ? 'p/' + foto : foto}.webp" alt="" width="360" height="360" loading="lazy"><b>${esc(t)}</b>${cat === 'moto' ? `<span>${l.length} modelos</span>` : `<span>${esc(tx)}</span>`}<em>Desde ${eur(desde(l))}</em></button></li>`;
+  }).join('');
+}
+$$('[data-desde]').forEach(b => { b.textContent = eur(desde(PRODUCTOS.filter(p => p.cat === 'coche' && p.m === b.dataset.desde))); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('a[data-cat],button[data-cat],[data-marca]');
+  if (!b) return;
+  e.preventDefault();
+  irATienda(b.dataset.cat || 'coche', { marca: b.dataset.marca, gama: b.dataset.gama });
+});
+
+// ---------- banner ----------
+const pista = $('#banner'), laminas = $$('.lam', pista), ptos = $$('[data-pto]');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lam = 0, tLam = 0, girando = !quieto;
+function irLam(i) { lam = (i + laminas.length) % laminas.length; pista.scrollTo({ left: laminas[lam].offsetLeft, behavior: quieto ? 'auto' : 'smooth' }); }
+function marcarLam() { lam = Math.round(pista.scrollLeft / pista.clientWidth) || 0; ptos.forEach((b, i) => i === lam ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
+function sigue() { clearInterval(tLam); if (girando) tLam = setInterval(() => { if (!document.hidden) irLam(lam + 1); }, 6000); }
+const para = () => clearInterval(tLam), alto = () => { girando = false; para(); };
+pista.addEventListener('scroll', marcarLam, { passive: true });
+$$('[data-lam]').forEach(b => b.addEventListener('click', () => { alto(); irLam(lam + +b.dataset.lam); }));
+ptos.forEach(b => b.addEventListener('click', () => { alto(); irLam(+b.dataset.pto); }));
+pista.addEventListener('keydown', e => { if (e.target === pista && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); alto(); irLam(lam + (e.key === 'ArrowRight' ? 1 : -1)); } });
+pista.addEventListener('touchstart', alto, { passive: true });
+$('#portada').addEventListener('mouseenter', para); $('#portada').addEventListener('mouseleave', sigue);
+$('#portada').addEventListener('focusin', para); $('#portada').addEventListener('focusout', sigue);
+addEventListener('resize', () => pista.scrollTo({ left: laminas[lam].offsetLeft, behavior: 'instant' }));
+sigue();
 
 // ---------- buscador de la cabecera con sugerencias ----------
 const qCab = $('#q-cab'), sug = $('#sugerencias');
@@ -147,7 +196,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu()
 
 // ---------- ficha ----------
 const ficha = $('#ficha');
-let actual = null, visor = null, vista = '3d';
+let actual = null, visor = null, vista = 'foto';
 function filaDato(k, v) { return v ? `<tr><th scope="row">${k}</th><td>${v}</td></tr>` : ''; }
 function polLargo(p) {
   if (!p.pol) return 'Consúltanos';
@@ -164,7 +213,7 @@ async function ponerVista(v) {
   $('#ficha-foto').hidden = vista !== 'foto';
   const nota = $('#ficha-nota');
   if (vista === '3d') {
-    nota.textContent = 'Medidas reales de la ficha. El color es orientativo; la batería que recibes es la de la foto.';
+    nota.textContent = 'Dibujo a escala para comprobar que cabe. La batería que recibes es la de la foto.';
     try {
       visor = visor || await import('./visor3d.js');
       visor.mostrarBateria($('#visor'), actual);
@@ -174,7 +223,7 @@ async function ponerVista(v) {
     visor && visor.pararVisor();
   }
 }
-function abrirFicha(id, v = '3d') {
+function abrirFicha(id, v = 'foto') {
   const p = porId[id]; if (!p) return;
   actual = p;
   $('#ficha-marca').textContent = `${p.m} · ${CAT_TXT[p.cat]}`;
@@ -204,7 +253,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ficha]');
   if (b) {
     if (b.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button)) return;
-    e.preventDefault(); abrirFicha(+b.dataset.ficha, b.dataset.vista || '3d'); return;
+    e.preventDefault(); abrirFicha(+b.dataset.ficha, b.dataset.vista || 'foto'); return;
   }
   const a = e.target.closest('[data-anadir]');
   if (a) anadir(+a.dataset.anadir, 1);
@@ -229,10 +278,6 @@ function pintarCesta() {
   $('#cesta-pie').hidden = !cesta.length;
   $('#cesta-sub').textContent = eur(sub);
   $('#cesta-total').textContent = eur(tot);
-  const ent = $('#c-entrega').value;
-  $('#cesta-pie p:nth-child(2) b').textContent = ent === 'envio' ? eur(ENVIO) : 'A consultar';
-  $('#cesta-pie p:nth-child(2) span').textContent = ent === 'envio' ? 'Envío (península)' : ent === 'tienda' ? 'Recogida en tienda' : 'Cambio a domicilio';
-  $('#cesta-total').textContent = eur(ent === 'envio' ? tot : sub);
 }
 let tAviso = 0;
 function anadir(id, c) {
@@ -253,20 +298,10 @@ dCesta.addEventListener('click', e => {
   if (q) { cesta = cesta.filter(x => x.id !== +q.dataset.quitar); guardar(); pintarCesta(); }
   if (e.target.closest('#cesta-wa2')) abrirWA(textoWA(true));
 });
-$('#c-entrega').addEventListener('change', pintarCesta);
 // ---------- pedido: carrito → tus datos → recibido ----------
 const API = location.hostname === 'localhost' ? 'http://localhost:8787/pedido' : 'https://baterias360-pedidos.josugarciandia.workers.dev/pedido';
 const fDatos = $('#cesta-datos'), pOk = $('#cesta-ok');
-const PAGO = {
-  envio: 'Pago por transferencia bancaria: al confirmarte el pedido te damos la cuenta, y lo enviamos en cuanto llega el pago.',
-  tienda: 'Pagas en la tienda de Pozoblanco cuando la recoges.',
-  domicilio: 'Te decimos el precio del cambio a domicilio y pagas cuando te la instalamos.',
-};
-const OKTX = {
-  envio: t => `Total: ${t}. Te hemos mandado una copia por correo. Te escribimos para confirmar que la tenemos y darte la cuenta para la transferencia. En cuanto llega el pago te la enviamos, y la recibes en 48/72 horas.`,
-  tienda: t => `Total: ${t}. Te hemos mandado una copia por correo. Te avisamos en cuanto esté preparada para que pases a recogerla.`,
-  domicilio: t => `Baterías: ${t}. Te hemos mandado una copia por correo. Te llamamos para acordar el día y decirte el precio del cambio a domicilio.`,
-};
+const OKTX = t => `Total: ${t}. Te hemos mandado una copia por correo. Te escribimos para confirmar que la tenemos y darte la cuenta para la transferencia. En cuanto llega el pago te la enviamos, y la recibes en 48/72 horas.`;
 const FALTA = { nombre: 'nombre', tel: 'teléfono', correo: 'correo', dir: 'dirección', cp: 'código postal, población y provincia', pob: 'población', acepto: 'aceptar las condiciones', lineas: 'el carrito', entrega: 'forma de entrega' };
 function paso(n) {
   $('#cesta-lista').hidden = n !== 'cesta';
@@ -275,40 +310,32 @@ function paso(n) {
   pOk.hidden = n !== 'ok';
   $('#cesta-t').textContent = n === 'datos' ? 'Tus datos' : n === 'ok' ? 'Pedido enviado' : 'Tu carrito';
 }
-function camposEntrega() {
-  const ent = $('#c-entrega'), v = ent.value;
-  const ver = { 'p-dir': v !== 'tienda', 'p-cp': v === 'envio', 'p-pob': v !== 'tienda', 'p-prov': v === 'envio' };
-  for (const [k, si] of Object.entries(ver)) { const c = $('.' + k); c.hidden = !si; $('input', c).required = si; }
-  const fila = $('.p-cp').parentElement;
-  fila.hidden = v === 'tienda'; fila.classList.toggle('uno', v !== 'envio');
-  $('#cesta-pago').textContent = PAGO[v];
-  const { sub, tot, n } = sumas();
-  $('#cesta-resumen').innerHTML = `${n} ${n === 1 ? 'batería' : 'baterías'} · ${esc(ent.options[ent.selectedIndex].text)} · <b>Total ${eur(v === 'envio' ? tot : sub)}</b>`;
+function resumen() {
+  const { tot, n } = sumas();
+  $('#cesta-resumen').innerHTML = `${n} ${n === 1 ? 'batería' : 'baterías'} · Envío a casa en 48/72 h · <b>Total ${eur(tot)}</b>`;
 }
 function textoWA(conDatos) {
-  const ent = $('#c-entrega');
-  const { sub, tot } = sumas();
+  const { tot } = sumas();
   const lineas = cesta.map(l => `- ${l.c} × ${porId[l.id].n} (${eur(porId[l.id].pr * l.c)})`).join('\n');
-  let t = `Hola, quiero hacer este pedido:\n${lineas}\nEntrega: ${ent.options[ent.selectedIndex].text}\nTotal: ${eur(ent.value === 'envio' ? tot : sub)}${ent.value === 'envio' ? ' con envío' : ''}`;
+  let t = `Hola, quiero hacer este pedido:\n${lineas}\nTotal: ${eur(tot)} con el envío a casa`;
   if (conDatos) {
     const v = k => $('#p-' + k).value.trim();
     t += `\n\nMis datos:\n${v('nombre')}\n${v('tel')} · ${v('correo')}`;
-    if (ent.value !== 'tienda') t += `\n${v('dir')}${v('cp') ? ', ' + v('cp') : ''} ${v('pob')}${v('prov') ? ' (' + v('prov') + ')' : ''}`;
+    t += `\n${v('dir')}${v('cp') ? ', ' + v('cp') : ''} ${v('pob')}${v('prov') ? ' (' + v('prov') + ')' : ''}`;
     if (v('factura')) t += `\nFactura: ${v('factura')}`;
     if (v('nota')) t += `\nNota: ${v('nota')}`;
   }
   return t;
 }
 const abrirWA = t => window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
-$('#cesta-pedir').addEventListener('click', () => { camposEntrega(); $('#cesta-error').hidden = true; paso('datos'); $('#p-nombre').focus(); });
+$('#cesta-pedir').addEventListener('click', () => { resumen(); $('#cesta-error').hidden = true; paso('datos'); $('#p-nombre').focus(); });
 $('#cesta-volver').addEventListener('click', () => paso('cesta'));
 $('#cesta-wa').addEventListener('click', () => abrirWA(textoWA(false)));
 fDatos.addEventListener('submit', async e => {
   e.preventDefault();
   const b = $('#cesta-enviar'), err = $('#cesta-error');
   err.hidden = true;
-  const ent = $('#c-entrega').value;
-  const d = { lineas: cesta.map(l => ({ id: l.id, c: l.c })), entrega: ent, acepto: $('#p-acepto').checked, web: $('#p-web').value };
+  const d = { lineas: cesta.map(l => ({ id: l.id, c: l.c })), entrega: 'envio', acepto: $('#p-acepto').checked, web: $('#p-web').value };
   for (const k of ['nombre', 'tel', 'correo', 'dir', 'cp', 'pob', 'prov', 'factura', 'nota']) d[k] = $('#p-' + k).value.trim();
   b.disabled = true; b.textContent = 'Enviando…';
   let r = null;
@@ -316,7 +343,7 @@ fDatos.addEventListener('submit', async e => {
   b.disabled = false; b.textContent = 'Enviar el pedido';
   if (r && r.ok) {
     $('#ok-num').textContent = r.num;
-    $('#ok-tx').textContent = OKTX[ent](eur(r.total));
+    $('#ok-tx').textContent = OKTX(eur(r.total));
     cesta = []; guardar(); pintarCesta(); fDatos.reset();
     paso('ok');
     return;
@@ -334,19 +361,7 @@ pintarCesta();
 // desde las páginas de cada batería se llega con /#cesta
 if (location.hash === '#cesta' && cesta.length) { paso('cesta'); dCesta.showModal(); history.replaceState(null, '', location.pathname); }
 
-// ---------- formularios a WhatsApp ----------
-$('#form-dom').addEventListener('submit', e => {
-  e.preventDefault();
-  const txt = `Hola, necesito un cambio de batería a domicilio.\nCoche: ${$('#d-coche').value}\nPueblo: ${$('#d-pueblo').value}${$('#d-nota').value ? '\nQué le pasa: ' + $('#d-nota').value : ''}`;
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-});
-$('#form-emp').addEventListener('submit', e => {
-  e.preventDefault();
-  const txt = `Hola, quiero presupuesto de mantenimiento y regeneración de baterías.\nEmpresa: ${$('#e-emp').value}\nTeléfono: ${$('#e-tel').value}${$('#e-maq').value ? '\nMáquinas: ' + $('#e-maq').value : ''}${$('#e-num').value ? '\nNº de baterías: ' + $('#e-num').value : ''}`;
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-});
-
-// altura real de la cabecera (para la portada pegajosa)
+// altura real de la cabecera (para que los saltos no queden tapados)
 const cab = $('.cab');
 const altoCab = () => document.documentElement.style.setProperty('--cab-h', cab.offsetHeight + 'px');
 altoCab(); addEventListener('resize', altoCab);

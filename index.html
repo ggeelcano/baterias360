@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baterías 360 · Baterías de coche, camión y náutica en Pozoblanco</title>
+<title>Baterías 360 · Baterías Varta, Exide y Tudor con envío a casa</title>
 <link rel="canonical" href="https://baterias360.es/">
-<meta name="description" content="Tienda de baterías en Pozoblanco (Córdoba): Varta, Tudor, Exide, Yuasa y Hankook para coche, camión, moto, náutica y caravanas. Envío en 48/72 h por 9,95 €, cambio a domicilio en la comarca y regeneración de baterías para flotas.">
-<meta property="og:title" content="Baterías 360 · La tienda de las baterías">
-<meta property="og:description" content="Varta, Tudor, Exide, Yuasa y Hankook. Envío en 48/72 h, cambio a domicilio en Pozoblanco y comarca, y regeneración de baterías para empresas.">
-<meta property="og:image" content="https://baterias360.es/img/og.png?v=1">
+<meta name="description" content="Tienda online de baterías Varta, Exide y Tudor para coche, moto, camión, náutica y caravanas. Garantía oficial y envío a casa en 48/72 h por 9,95 €.">
+<meta property="og:title" content="Baterías 360 · Varta, Exide y Tudor con envío a casa">
+<meta property="og:description" content="Baterías de coche, moto, camión y náutica con garantía oficial. Te llegan a casa en 48/72 h por 9,95 €.">
+<meta property="og:image" content="https://baterias360.es/img/og.png?v=2">
 <meta property="og:url" content="https://baterias360.es/">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#23478c">
@@ -17,8 +17,8 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css">
 <script>
-  // la portada 3D solo si el navegador tiene WebGL
-  (function () { try { var c = document.createElement('canvas'); if (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) document.documentElement.classList.add('con-3d', 'gl'); } catch (e) {} })();
+  // las medidas en 3D de la ficha solo si el navegador tiene WebGL
+  (function () { try { var c = document.createElement('canvas'); if (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) document.documentElement.classList.add('gl'); } catch (e) {} })();
 </script>
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 <script async src="https://gg-visitas.josugarciandia.workers.dev/v.js" data-demo="baterias360"></script>
@@ -28,8 +28,8 @@
 
 <div class="avisos">
   <div class="envoltura avisos__in">
-    <span>Envío 9,95 € (IVA incl.) en 48/72 horas</span>
-    <span class="avisos__sep">Cambio de batería a domicilio en Pozoblanco y comarca</span>
+    <span>Envío a casa en 48/72 h por 9,95 €</span>
+    <span class="avisos__sep">Garantía oficial del fabricante</span>
     <span class="avisos__sep avisos__tel">Tlf. <a href="tel:+34617491515">617 49 15 15</a></span>
   </div>
 </div>
@@ -54,14 +54,14 @@
     <div class="envoltura">
       <ul class="menu__ul">
         <li><a href="#tienda" data-cat="coche">Baterías de coche</a></li>
-        <li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li>
         <li><a href="#tienda" data-cat="moto">Moto</a></li>
+        <li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li>
         <li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li>
         <li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li>
-        <li><a href="#domicilio">Cambio a domicilio</a></li>
-        <li><a href="#empresas">Regeneración y flotas</a></li>
-        <li><a href="#taller">Herramientas</a></li>
-        <li><a href="#tienda-fisica">Dónde estamos</a></li>
+        <li><a href="#tienda" data-marca="Varta">Varta</a></li>
+        <li><a href="#tienda" data-marca="Exide">Exide</a></li>
+        <li><a href="#tienda" data-marca="Tudor">Tudor</a></li>
+        <li><a href="#info">Envíos y devoluciones</a></li>
       </ul>
     </div>
   </nav>
@@ -69,66 +69,94 @@
 
 <main id="contenido">
 
-  <!-- PORTADA 3D -->
-  <section class="escena" id="escena" data-paso="0" aria-label="Portada">
-    <div class="escena__fija">
-      <picture class="escena__foto">
-        <img src="img/taller-multimetro.webp" alt="Técnico comprobando con un polímetro el sistema eléctrico de un coche" width="1300" height="500">
-      </picture>
-      <canvas class="escena__lienzo" id="bateria3d" role="img" aria-label="Batería en 3D que gira. Al bajar se abre, se ven las celdas y cómo se regenera una placa sulfatada. Se puede girar arrastrando."></canvas>
-
-      <div class="e-medidor" aria-hidden="true"><span>Capacidad</span><b>100 %</b><i></i></div>
-
-      <div class="escena__pasos envoltura">
-        <div class="e-paso e-paso--0 activo" data-paso="0">
-          <p class="e-ante">La tienda de las baterías</p>
-          <h1>Baterías para coche, camión, náutica y maquinaria</h1>
-          <p class="e-sub">Varta, Tudor, Exide, Yuasa y Hankook con garantía oficial. Te la enviamos en 48/72 horas por 9,95 € o te la cambiamos a domicilio en Pozoblanco y comarca.</p>
-          <div class="e-acc">
-            <a class="btn btn--azul" href="#tienda">Encuentra tu batería</a>
-            <a class="btn" href="#domicilio">Cambio a domicilio</a>
+  <!-- PORTADA: BANNER CON LAS MARCAS -->
+  <section class="banner" id="portada" aria-roledescription="carrusel" aria-label="Nuestras marcas">
+    <div class="banner__pista" id="banner" tabindex="0">
+      <article class="lam lam--todo" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+        <div class="envoltura lam__in">
+          <div class="lam__tx">
+            <img class="lam__logo" src="img/logo.png" alt="Baterías 360" width="450" height="162">
+            <h1>Baterías para coche, moto y camión</h1>
+            <p>Te la enviamos a casa en 48/72 horas por 9,95 €.</p>
+            <p class="lam__marcas"><img src="img/marca-30.webp" alt="Varta" width="420" height="72"><img src="img/marca-32.webp" alt="Exide" width="216" height="72"><img src="img/marca-29.webp" alt="Tudor" width="274" height="72"></p>
+            <button type="button" class="btn btn--azul" data-cat="coche">Ver baterías de coche</button>
           </div>
-          <p class="e-baja"><button type="button" data-ir-paso="1">Baja y mira cómo regeneramos una batería <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></button></p>
+          <img class="lam__foto" src="img/banner-todo.webp" alt="Baterías Exide Excell, Varta AGM y Tudor Technica" width="1100" height="600" fetchpriority="high">
         </div>
-        <div class="e-paso" data-paso="1">
-          <h2>Por dentro: seis celdas de 2,1 V</h2>
-          <p>Cada celda lleva placas de plomo bañadas en electrolito. Juntas dan los 12 voltios que arrancan el coche, el camión o la carretilla.</p>
-        </div>
-        <div class="e-paso" data-paso="2">
-          <h2>El problema: la sulfatación</h2>
-          <p>Cuando una batería pasa tiempo descargada, el sulfato cristaliza en las placas y deja de admitir carga. Es lo que les pasa a las máquinas que se quedan paradas.</p>
-        </div>
-        <div class="e-paso" data-paso="3">
-          <h2>Regeneración: la recuperamos</h2>
-          <p>Con impulsos eléctricos a un amperaje y una frecuencia concretos eliminamos el sulfato cristalizado y recuperamos hasta el 100 % de la capacidad de cualquier batería de plomo-ácido.</p>
-          <div class="e-acc"><a class="btn btn--azul" href="#empresas">Pedir presupuesto</a></div>
-        </div>
-        <div class="e-paso" data-paso="4">
-          <h2>Lista para seguir trabajando</h2>
-          <p>Vehículos, maquinaria agrícola, acumuladores solares, sillas eléctricas, apiladores y transpaletas. Solo se cambia la batería que ya no tiene arreglo.</p>
-          <div class="e-acc">
-            <a class="btn btn--azul" href="#empresas">Mantenimiento de flotas</a>
-            <a class="btn" href="#tienda">Ver baterías</a>
+      </article>
+      <article class="lam lam--varta" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+        <div class="envoltura lam__in">
+          <div class="lam__tx">
+            <span class="lam__placa"><img src="img/marca-30.webp" alt="Varta" width="420" height="72"></span>
+            <h2>Black, Blue, Silver, EFB y AGM</h2>
+            <p>Baterías Varta para coche desde <b data-desde="Varta"></b>, IVA incluido.</p>
+            <button type="button" class="btn btn--blanco" data-marca="Varta">Ver las Varta</button>
           </div>
+          <img class="lam__foto" src="img/banner-varta.webp" alt="Baterías Varta SLI, AGM y EFB" width="1100" height="600" loading="lazy">
         </div>
+      </article>
+      <article class="lam lam--exide" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+        <div class="envoltura lam__in">
+          <div class="lam__tx">
+            <span class="lam__placa"><img src="img/marca-32.webp" alt="Exide" width="216" height="72"></span>
+            <h2>Para coche, moto, camión y náutica</h2>
+            <p>Baterías Exide para coche desde <b data-desde="Exide"></b>, IVA incluido.</p>
+            <button type="button" class="btn btn--blanco" data-marca="Exide">Ver las Exide</button>
+          </div>
+          <img class="lam__foto" src="img/banner-exide.webp" alt="Baterías Exide Classic, Excell y AGM" width="1100" height="600" loading="lazy">
+        </div>
+      </article>
+      <article class="lam lam--tudor" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+        <div class="envoltura lam__in">
+          <div class="lam__tx">
+            <span class="lam__placa"><img src="img/marca-29.webp" alt="Tudor" width="274" height="72"></span>
+            <h2>Standard, Technica, High Tech, EFB y AGM</h2>
+            <p>Baterías Tudor para coche desde <b data-desde="Tudor"></b>, IVA incluido.</p>
+            <button type="button" class="btn btn--blanco" data-marca="Tudor">Ver las Tudor</button>
+          </div>
+          <img class="lam__foto" src="img/banner-tudor.webp" alt="Baterías Tudor Standard, Technica y EFB" width="1100" height="600" loading="lazy">
+        </div>
+      </article>
+    </div>
+    <button type="button" class="banner__fl banner__fl--izq" data-lam="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="banner__fl banner__fl--der" data-lam="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg></button>
+    <div class="banner__ptos"><button type="button" data-pto="0" aria-label="Todas las marcas" aria-current="true"></button><button type="button" data-pto="1" aria-label="Varta"></button><button type="button" data-pto="2" aria-label="Exide"></button><button type="button" data-pto="3" aria-label="Tudor"></button></div>
+  </section>
+
+  <!-- MARCAS Y GAMAS -->
+  <section class="bloque" id="marcas" aria-labelledby="t-marcas">
+    <div class="envoltura">
+      <h2 class="titulo" id="t-marcas"><span>Baterías de coche Varta, Exide y Tudor</span></h2>
+      <div class="fila-marca">
+        <div class="fila-marca__cab"><img src="img/marca-30.webp" alt="Varta" width="420" height="72"><h3 class="oculto">Varta</h3><button type="button" class="btn" data-marca="Varta">Todas las Varta</button></div>
+        <ul class="gamas" data-gamas="Varta"></ul>
       </div>
-      <ol class="e-prog" aria-label="Pasos de la regeneración">
-        <li><button type="button" data-ir-paso="1">Por dentro</button></li>
-        <li><button type="button" data-ir-paso="2">Sulfatación</button></li>
-        <li><button type="button" data-ir-paso="3">Regeneración</button></li>
-        <li><button type="button" data-ir-paso="4">Lista</button></li>
-      </ol>
+      <div class="fila-marca">
+        <div class="fila-marca__cab"><img src="img/marca-32.webp" alt="Exide" width="216" height="72"><h3 class="oculto">Exide</h3><button type="button" class="btn" data-marca="Exide">Todas las Exide</button></div>
+        <ul class="gamas" data-gamas="Exide"></ul>
+      </div>
+      <div class="fila-marca">
+        <div class="fila-marca__cab"><img src="img/marca-29.webp" alt="Tudor" width="274" height="72"><h3 class="oculto">Tudor</h3><button type="button" class="btn" data-marca="Tudor">Todas las Tudor</button></div>
+        <ul class="gamas" data-gamas="Tudor"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque bloque--gris" id="motos" aria-labelledby="t-motos">
+    <div class="envoltura">
+      <h2 class="titulo" id="t-motos"><span>Baterías de moto</span></h2>
+      <ul class="gamas gamas--6" data-gamas="Moto"></ul>
     </div>
   </section>
 
   <!-- CATEGORÍAS -->
   <section class="bloque" aria-labelledby="t-cats">
     <div class="envoltura">
-      <h2 class="titulo" id="t-cats"><span>Compra por tipo de batería</span></h2>
+      <h2 class="titulo" id="t-cats"><span>Compra por vehículo</span></h2>
       <ul class="cats">
         <li><a href="#tienda" data-cat="coche"><img src="img/cat-coche.webp" alt="" width="420" height="420" loading="lazy"><b>Baterías de coche</b><span data-cuenta="coche"></span></a></li>
-        <li><a href="#tienda" data-cat="camion"><img src="img/cat-camion.webp" alt="" width="420" height="420" loading="lazy"><b>Camión y agrícola</b><span data-cuenta="camion"></span></a></li>
         <li><a href="#tienda" data-cat="moto"><img src="img/cat-moto.webp" alt="" width="420" height="420" loading="lazy"><b>Baterías de moto</b><span data-cuenta="moto"></span></a></li>
+        <li><a href="#tienda" data-cat="camion"><img src="img/cat-camion.webp" alt="" width="420" height="420" loading="lazy"><b>Camión y agrícola</b><span data-cuenta="camion"></span></a></li>
         <li><a href="#tienda" data-cat="nautica"><img src="img/cat-nautica.webp" alt="" width="420" height="420" loading="lazy"><b>Náutica y caravanas</b><span data-cuenta="nautica"></span></a></li>
         <li><a href="#tienda" data-cat="clasico"><img src="img/cat-clasico.webp" alt="" width="420" height="420" loading="lazy"><b>Clásicos 6 V</b><span data-cuenta="clasico"></span></a></li>
       </ul>
@@ -138,19 +166,20 @@
   <!-- TIENDA / BUSCADOR -->
   <section class="bloque bloque--gris" id="tienda" aria-labelledby="t-tienda">
     <div class="envoltura">
-      <h2 class="titulo" id="t-tienda"><span>Encuentra tu batería</span></h2>
-      <p class="intro">Busca por la referencia que trae tu batería vieja (D24, TB602, E11…) o filtra por amperios y por el lado del positivo. En cada ficha la ves en 3D con sus medidas reales.</p>
+      <h2 class="titulo" id="t-tienda"><span>Todas las baterías</span></h2>
+      <p class="intro">Busca por la referencia que trae tu batería vieja (D24, TB602, E11…) o filtra por amperios y por el lado del positivo.</p>
       <div class="filtros" role="group" aria-label="Filtros">
         <div class="filtros__tabs" role="tablist" aria-label="Tipo">
           <button type="button" role="tab" data-tab="coche" aria-selected="true">Coche</button>
-          <button type="button" role="tab" data-tab="camion" aria-selected="false">Camión y agrícola</button>
           <button type="button" role="tab" data-tab="moto" aria-selected="false">Moto</button>
+          <button type="button" role="tab" data-tab="camion" aria-selected="false">Camión y agrícola</button>
           <button type="button" role="tab" data-tab="nautica" aria-selected="false">Náutica y caravanas</button>
           <button type="button" role="tab" data-tab="clasico" aria-selected="false">Clásicos 6 V</button>
         </div>
+        <div class="fichas" id="f-marcas" role="group" aria-label="Marca"></div>
+        <div class="fichas fichas--gama" id="f-gamas" role="group" aria-label="Gama"></div>
         <div class="filtros__fila">
           <div class="campo campo--q"><label for="f-q">Referencia o modelo</label><input id="f-q" type="search" placeholder="Ej. D24, TB602, 74Ah" autocomplete="off"></div>
-          <div class="campo"><label for="f-marca">Marca</label><select id="f-marca"><option value="">Todas</option></select></div>
           <div class="campo"><label for="f-ah">Capacidad</label>
             <select id="f-ah"><option value="">Cualquiera</option><option value="0-45">Hasta 45 Ah</option><option value="46-60">46 a 60 Ah</option><option value="61-75">61 a 75 Ah</option><option value="76-95">76 a 95 Ah</option><option value="96-999">Más de 95 Ah</option></select></div>
           <div class="campo"><label for="f-pol">Positivo</label>
@@ -167,131 +196,10 @@
     </div>
   </section>
 
-  <!-- CAMBIO A DOMICILIO -->
-  <section class="bloque" id="domicilio" aria-labelledby="t-dom">
-    <div class="envoltura dos">
-      <figure class="dos__foto"><img src="img/domicilio.webp" alt="Técnico de Surbaterías cambiando la batería de un coche en la calle, junto a la furgoneta de la empresa" width="640" height="589" loading="lazy"></figure>
-      <div class="dos__tx">
-        <h2 class="titulo" id="t-dom"><span>Cambio de baterías a domicilio</span></h2>
-        <p>Si el coche no arranca, vamos nosotros: llevamos la batería que necesita y te la cambiamos donde esté aparcado.</p>
-        <p class="pueblos-t">Servicio profesional y rápido en:</p>
-        <ul class="pueblos"><li>Pozoblanco</li><li>Añora</li><li>Dos Torres</li><li>Villanueva de Córdoba</li><li>Alcaracejos</li><li>Villanueva del Duque</li><li>Pedroche</li></ul>
-        <form class="form" id="form-dom">
-          <div class="form__fila">
-            <div class="campo"><label for="d-coche">Coche (marca, modelo y año)</label><input id="d-coche" required placeholder="Ej. Seat León 2016 diésel"></div>
-            <div class="campo"><label for="d-pueblo">Pueblo</label>
-              <select id="d-pueblo" required><option value="">Elige</option><option>Pozoblanco</option><option>Añora</option><option>Dos Torres</option><option>Villanueva de Córdoba</option><option>Alcaracejos</option><option>Villanueva del Duque</option><option>Pedroche</option></select></div>
-          </div>
-          <div class="campo"><label for="d-nota">¿Qué le pasa? (opcional)</label><input id="d-nota" placeholder="Ej. no arranca desde esta mañana"></div>
-          <button class="btn btn--azul" type="submit">Pedir el cambio por WhatsApp</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- EMPRESAS: REGENERACIÓN Y MANTENIMIENTO -->
-  <section class="bloque bloque--azul" id="empresas" aria-labelledby="t-emp">
-    <div class="envoltura dos dos--inv">
-      <div class="dos__tx">
-        <h2 class="titulo titulo--claro" id="t-emp"><span>Mantenimiento y regeneración de baterías para empresas</span></h2>
-        <p>Ofrecemos a empresas y particulares un mantenimiento preventivo de las baterías de su flota de maquinaria, para evitar sorpresas, detectar fallos a tiempo y elegir la solución que más dinero ahorra.</p>
-        <p>Grandes empresas de alquiler de maquinaria industrial confían en nosotros por nuestra capacidad, nuestro saber hacer y el tiempo de respuesta. Tenemos delegaciones repartidas por todo el territorio nacional.</p>
-        <ul class="lista">
-          <li><b>Regeneración</b> de baterías de plomo-ácido: vehículos, maquinaria agrícola, acumuladores solares, sillas eléctricas, apiladores y transpaletas.</li>
-          <li><b>Mantenimiento preventivo</b> de flotas para detectar a tiempo la batería que empieza a fallar.</li>
-          <li><b>Venta y sustitución</b> de baterías de tracción y semitracción cuando ya no compensa recuperarlas.</li>
-        </ul>
-        <form class="form form--claro" id="form-emp">
-          <div class="form__fila">
-            <div class="campo"><label for="e-emp">Empresa</label><input id="e-emp" required autocomplete="organization"></div>
-            <div class="campo"><label for="e-tel">Teléfono</label><input id="e-tel" required type="tel" autocomplete="tel" inputmode="tel"></div>
-          </div>
-          <div class="form__fila">
-            <div class="campo"><label for="e-maq">Tipo de máquinas</label><input id="e-maq" placeholder="Carretillas, plataformas, barredoras…"></div>
-            <div class="campo"><label for="e-num">Nº de baterías</label><input id="e-num" inputmode="numeric" placeholder="Aproximado"></div>
-          </div>
-          <button class="btn btn--blanco" type="submit">Pedir presupuesto sin compromiso</button>
-        </form>
-      </div>
-      <figure class="dos__foto"><img src="img/camion-cambio.webp" alt="Operario sacando la batería del cajón de un camión" width="1000" height="668" loading="lazy"></figure>
-    </div>
-  </section>
-
-  <!-- TALLER Y OTROS PRODUCTOS -->
-  <section class="bloque" id="taller" aria-labelledby="t-taller">
-    <div class="envoltura">
-      <h2 class="titulo" id="t-taller"><span>También en la tienda</span></h2>
-      <ul class="tarjetas">
-        <li>
-          <img src="img/herramientas-litio.webp" alt="Batería de litio de herramienta abierta, con la placa electrónica y las celdas a la vista" width="700" height="933" loading="lazy">
-          <h3>Reparación de baterías de herramientas</h3>
-          <p>Sustituimos la placa electrónica y las celdas dañadas de baterías de litio de Milwaukee, DeWalt, Bosch, Hilti, Hitachi y Einhell.</p>
-          <a class="enlace" href="https://wa.me/34617491515?text=Hola%2C%20quer%C3%ADa%20reparar%20una%20bater%C3%ADa%20de%20herramienta%20" target="_blank" rel="noopener">Consultar una reparación</a>
-        </li>
-        <li>
-          <img src="img/einhell.webp" alt="Cartel de Sur Baterías como distribuidor oficial de herramientas Einhell" width="1000" height="563" loading="lazy">
-          <h3>Distribuidor oficial de Einhell</h3>
-          <p>Herramientas Einhell en la tienda de Pozoblanco. Pregúntanos por la que necesitas y te decimos precio y plazo.</p>
-          <a class="enlace" href="https://wa.me/34617491515?text=Hola%2C%20quer%C3%ADa%20preguntar%20por%20herramientas%20Einhell" target="_blank" rel="noopener">Preguntar por Einhell</a>
-        </li>
-        <li>
-          <img src="img/noco.webp" alt="Arrancadores portátiles NOCO Boost en varios tamaños" width="800" height="800" loading="lazy">
-          <h3>Arrancadores portátiles NOCO</h3>
-          <p>Para arrancar el coche en cualquier sitio sin pedir pinzas a nadie. Varios tamaños para gasolina y diésel; también sirven de batería para cargar el móvil.</p>
-          <a class="enlace" href="https://wa.me/34617491515?text=Hola%2C%20quer%C3%ADa%20informaci%C3%B3n%20de%20los%20arrancadores%20NOCO" target="_blank" rel="noopener">Ver modelos y precios</a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- MARCAS -->
-  <section class="bloque bloque--gris" aria-labelledby="t-marcas">
-    <div class="envoltura">
-      <h2 class="titulo" id="t-marcas"><span>Marcas premium</span></h2>
-      <ul class="marcas">
-        <li><img src="img/marca-30.webp" alt="Varta" width="420" height="72" loading="lazy"><p>Tecnología alemana con buena potencia de arranque y larga vida útil. Modelos convencionales, AGM y EFB para coches con y sin Start-Stop.</p><button type="button" class="enlace" data-marca="Varta">Ver baterías Varta</button></li>
-        <li><img src="img/marca-29.webp" alt="Tudor" width="274" height="72" loading="lazy"><p>Muy buena relación entre calidad y precio, con arranque fiable y gran resistencia en el uso diario. Para turismos, comerciales y Start-Stop.</p><button type="button" class="enlace" data-marca="Tudor">Ver baterías Tudor</button></li>
-        <li><img src="img/marca-32.webp" alt="Exide" width="216" height="72" loading="lazy"><p>Proveedor de primer equipo de muchas marcas de coches. Gamas AGM, EFB y convencionales, y baterías de gel para náutica y caravanas.</p><button type="button" class="enlace" data-marca="Exide">Ver baterías Exide</button></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- SOBRE NOSOTROS -->
-  <section class="bloque" id="nosotros" aria-labelledby="t-nos">
-    <div class="envoltura dos">
-      <figure class="dos__foto"><img src="img/especialistas.webp" alt="Baterías Varta, Exide y Tudor en el mostrador, con la dirección de la tienda en Pozoblanco" width="1000" height="666" loading="lazy"></figure>
-      <div class="dos__tx">
-        <h2 class="titulo" id="t-nos"><span>Especialistas en baterías</span></h2>
-        <p>Somos especialistas en baterías y nos comprometemos con nuestros clientes para darles la mejor solución para su vehículo y su maquinaria.</p>
-        <p>Te asesoramos en la compra de cualquier batería: de coche, de moto, de camión, industriales, náuticas y muchas otras.</p>
-        <p>Con nuestro sistema de regeneración y mantenimiento alargamos la vida de las baterías de vehículos, maquinaria industrial, manipuladores eléctricos y acumuladores solares.</p>
-        <p class="redes">Síguenos en <a href="https://www.instagram.com/surbaterias_tienda/" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.facebook.com/surbaterias" target="_blank" rel="noopener">Facebook</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- DÓNDE ESTAMOS -->
-  <section class="bloque bloque--gris" id="tienda-fisica" aria-labelledby="t-donde">
-    <div class="envoltura dos">
-      <div class="dos__tx">
-        <h2 class="titulo" id="t-donde"><span>Dónde estamos</span></h2>
-        <p class="dir"><b>Surbaterías</b><br>Ronda de los Muñoces, 45<br>14400 Pozoblanco (Córdoba)</p>
-        <p class="dir">Teléfono y WhatsApp: <a href="tel:+34617491515">617 49 15 15</a><br>Correo: <a href="mailto:pedidos@surbaterias.es">pedidos@surbaterias.es</a></p>
-        <div class="e-acc">
-          <a class="btn btn--azul" href="https://www.google.com/maps/dir/?api=1&amp;destination=Ronda+de+los+Mu%C3%B1oces+45+14400+Pozoblanco" target="_blank" rel="noopener">Cómo llegar</a>
-          <a class="btn" href="tel:+34617491515">Llamar</a>
-        </div>
-      </div>
-      <div class="mapa">
-        <iframe title="Mapa: Surbaterías, Ronda de los Muñoces 45, Pozoblanco" src="https://maps.google.com/maps?q=Ronda%20de%20los%20Mu%C3%B1oces%2045%2C%2014400%20Pozoblanco&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-    </div>
-  </section>
-
   <!-- INFORMACIÓN -->
-  <section class="bloque" id="info" aria-labelledby="t-info">
+  <section class="bloque bloque--blanco" id="info" aria-labelledby="t-info">
     <div class="envoltura">
-      <h2 class="titulo" id="t-info"><span>Información</span></h2>
+      <h2 class="titulo" id="t-info"><span>Envíos, devoluciones y garantía</span></h2>
       <div class="acordeon">
         <details>
           <summary>Envíos</summary>
@@ -299,7 +207,7 @@
         </details>
         <details>
           <summary>Devoluciones</summary>
-          <p>Si no estás satisfecho con tu compra puedes devolverla en un plazo de 14 días naturales desde que la recibes, siempre que conserve su embalaje original. Pídela por correo a <a href="mailto:pedidos@surbaterias.es">pedidos@surbaterias.es</a> o en el 617 49 15 15 indicando el número de pedido y el motivo. Los gastos de la devolución corren a cargo del comprador. Cuando comprobemos que el artículo está en perfectas condiciones te enviamos otro o te devolvemos el dinero.</p>
+          <p>Si no estás satisfecho con tu compra puedes devolverla en un plazo de 14 días naturales desde que la recibes, siempre que conserve su embalaje original. Pídela por correo a <a href="mailto:pedidos@baterias360.es">pedidos@baterias360.es</a> o en el 617 49 15 15 indicando el número de pedido y el motivo. Los gastos de la devolución corren a cargo del comprador. Cuando comprobemos que el artículo está en perfectas condiciones te enviamos otro o te devolvemos el dinero.</p>
         </details>
         <details>
           <summary>Garantía</summary>
@@ -318,19 +226,19 @@
   <div class="envoltura pie__in">
     <div>
       <img src="img/logo.png" alt="Baterías 360" width="222" height="80" loading="lazy">
-      <p>Ronda de los Muñoces, 45<br>14400 Pozoblanco (Córdoba)</p>
+      <p>Tienda online de baterías.<br>Envío a casa en 48/72 horas.</p>
     </div>
     <div>
       <h2>Tienda</h2>
-      <ul><li><a href="#tienda" data-cat="coche">Baterías de coche</a></li><li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li><li><a href="#tienda" data-cat="moto">Baterías de moto</a></li><li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li><li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li></ul>
+      <ul><li><a href="#tienda" data-cat="coche">Baterías de coche</a></li><li><a href="#tienda" data-cat="moto">Baterías de moto</a></li><li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li><li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li><li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li></ul>
     </div>
     <div>
-      <h2>Servicios</h2>
-      <ul><li><a href="#domicilio">Cambio a domicilio</a></li><li><a href="#empresas">Regeneración y flotas</a></li><li><a href="#taller">Baterías de herramientas</a></li><li><a href="envios-devoluciones.html">Envíos y devoluciones</a></li><li><a href="baterias.html">Todas las baterías</a></li></ul>
+      <h2>Información</h2>
+      <ul><li><a href="envios-devoluciones.html">Envíos y devoluciones</a></li><li><a href="condiciones.html">Condiciones de venta</a></li><li><a href="baterias.html">Todas las baterías</a></li></ul>
     </div>
     <div>
       <h2>Contacto</h2>
-      <ul><li><a href="tel:+34617491515">617 49 15 15</a></li><li><a href="mailto:pedidos@surbaterias.es">pedidos@surbaterias.es</a></li><li><a href="https://www.instagram.com/surbaterias_tienda/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/surbaterias" target="_blank" rel="noopener">Facebook</a></li></ul>
+      <ul><li><a href="tel:+34617491515">617 49 15 15</a></li><li><a href="https://wa.me/34617491515" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="mailto:pedidos@baterias360.es">pedidos@baterias360.es</a></li></ul>
     </div>
   </div>
   <div class="envoltura pie__legal">
@@ -348,15 +256,15 @@
     <button class="ficha__cerrar" type="button" data-cerrar aria-label="Cerrar ficha"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="ficha__media">
       <div class="ficha__vistas" role="tablist" aria-label="Vista">
-        <button type="button" role="tab" data-vista="3d" aria-selected="true">En 3D con medidas</button>
-        <button type="button" role="tab" data-vista="foto" aria-selected="false">Foto</button>
+        <button type="button" role="tab" data-vista="foto" aria-selected="true">Foto</button>
+        <button type="button" role="tab" data-vista="3d" aria-selected="false">Medidas en 3D</button>
       </div>
-      <div class="visor" id="visor">
+      <div class="visor" id="visor" hidden>
         <canvas aria-label="Batería en 3D a su tamaño real, con las medidas. Se puede girar arrastrando."></canvas>
         <div class="v-capa" aria-hidden="true"></div>
         <button type="button" class="visor__frente" id="ver-frente">Ver con los bornes hacia mí</button>
       </div>
-      <img class="ficha__foto" id="ficha-foto" alt="" width="360" height="360" hidden>
+      <img class="ficha__foto" id="ficha-foto" alt="" width="360" height="360">
       <p class="ficha__nota" id="ficha-nota"></p>
     </div>
     <div class="ficha__tx">
@@ -369,7 +277,7 @@
         <input id="ficha-cant" type="number" min="1" max="20" value="1" inputmode="numeric">
         <button class="btn btn--azul" type="button" id="ficha-anadir">Añadir al carrito</button>
       </div>
-      <ul class="ficha__ventajas"><li>Envío en 48/72 horas por 9,95 €</li><li>Garantía oficial del fabricante</li><li>Cambio a domicilio en Pozoblanco y comarca</li></ul>
+      <ul class="ficha__ventajas"><li>Envío a casa en 48/72 horas por 9,95 €</li><li>Garantía oficial del fabricante</li><li>14 días para devolverla</li></ul>
       <a class="enlace" id="ficha-wa" target="_blank" rel="noopener">¿Es la de tu coche? Pregúntanos por WhatsApp</a>
       <a class="enlace ficha__pag" id="ficha-pag">Ver la página de esta batería</a>
     </div>
@@ -383,10 +291,8 @@
     <ul class="cesta__lista" id="cesta-lista"></ul>
     <div class="cesta__pie" id="cesta-pie">
       <p><span>Productos</span><b id="cesta-sub"></b></p>
-      <p><span>Envío (península)</span><b>9,95 €</b></p>
+      <p><span>Envío a casa (península)</span><b>9,95 €</b></p>
       <p class="cesta__total"><span>Total (IVA incl.)</span><b id="cesta-total"></b></p>
-      <div class="campo"><label for="c-entrega">Entrega</label>
-        <select id="c-entrega"><option value="envio">Envío a casa en 48/72 h</option><option value="tienda">Recoger en la tienda de Pozoblanco</option><option value="domicilio">Cambio a domicilio (comarca)</option></select></div>
       <button class="btn btn--azul" type="button" id="cesta-pedir">Hacer el pedido</button>
       <button class="btn" type="button" data-cerrar>Seguir comprando</button>
       <button class="enlace cesta__wa" type="button" id="cesta-wa">Prefiero pedirlo por WhatsApp</button>
@@ -397,15 +303,15 @@
       <div class="campo"><label for="p-nombre">Nombre y apellidos</label><input id="p-nombre" name="nombre" required minlength="3" autocomplete="name"></div>
       <div class="campo"><label for="p-tel">Teléfono</label><input id="p-tel" name="tel" type="tel" required minlength="9" autocomplete="tel" inputmode="tel"></div>
       <div class="campo"><label for="p-correo">Correo</label><input id="p-correo" name="correo" type="email" required autocomplete="email"></div>
-      <div class="campo p-dir"><label for="p-dir">Dirección</label><input id="p-dir" name="dir" autocomplete="street-address" placeholder="Calle, número y piso"></div>
+      <div class="campo p-dir"><label for="p-dir">Dirección</label><input id="p-dir" name="dir" required minlength="4" autocomplete="street-address" placeholder="Calle, número y piso"></div>
       <div class="form__fila">
-        <div class="campo p-cp"><label for="p-cp">Código postal</label><input id="p-cp" name="cp" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></div>
-        <div class="campo p-pob"><label for="p-pob">Población</label><input id="p-pob" name="pob" autocomplete="address-level2"></div>
+        <div class="campo p-cp"><label for="p-cp">Código postal</label><input id="p-cp" name="cp" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></div>
+        <div class="campo p-pob"><label for="p-pob">Población</label><input id="p-pob" name="pob" required autocomplete="address-level2"></div>
       </div>
-      <div class="campo p-prov"><label for="p-prov">Provincia</label><input id="p-prov" name="prov" autocomplete="address-level1"></div>
+      <div class="campo p-prov"><label for="p-prov">Provincia</label><input id="p-prov" name="prov" required autocomplete="address-level1"></div>
       <div class="campo"><label for="p-factura">Factura a nombre de empresa (opcional)</label><input id="p-factura" name="factura" placeholder="Razón social y NIF"></div>
       <div class="campo"><label for="p-nota">¿Algo que debamos saber? (opcional)</label><input id="p-nota" name="nota" placeholder="Ej. modelo y año del coche"></div>
-      <p class="cesta__pago" id="cesta-pago"></p>
+      <p class="cesta__pago">Pago por transferencia bancaria: al confirmarte el pedido te damos la cuenta, y lo enviamos en cuanto llega el pago.</p>
       <label class="campo--chk"><input type="checkbox" id="p-acepto" required><span>He leído las <a href="condiciones.html" target="_blank">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a></span></label>
       <input class="oculto" name="web" id="p-web" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn--azul" type="submit" id="cesta-enviar">Enviar el pedido</button>
@@ -425,6 +331,5 @@
 <div class="aviso-cesta" id="aviso-cesta" role="status" aria-live="polite"></div>
 
 <script type="module" src="js/app.js"></script>
-<script type="module" src="js/portada3d.js"></script>
 </body>
 </html>
