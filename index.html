@@ -387,8 +387,37 @@
       <p class="cesta__total"><span>Total (IVA incl.)</span><b id="cesta-total"></b></p>
       <div class="campo"><label for="c-entrega">Entrega</label>
         <select id="c-entrega"><option value="envio">Envío a casa en 48/72 h</option><option value="tienda">Recoger en la tienda de Pozoblanco</option><option value="domicilio">Cambio a domicilio (comarca)</option></select></div>
-      <button class="btn btn--azul" type="button" id="cesta-pedir">Hacer el pedido por WhatsApp</button>
+      <button class="btn btn--azul" type="button" id="cesta-pedir">Hacer el pedido</button>
       <button class="btn" type="button" data-cerrar>Seguir comprando</button>
+      <button class="enlace cesta__wa" type="button" id="cesta-wa">Prefiero pedirlo por WhatsApp</button>
+    </div>
+    <form class="cesta__datos" id="cesta-datos" hidden>
+      <button type="button" class="enlace cesta__volver" id="cesta-volver">‹ Volver al carrito</button>
+      <p class="cesta__resumen" id="cesta-resumen"></p>
+      <div class="campo"><label for="p-nombre">Nombre y apellidos</label><input id="p-nombre" name="nombre" required minlength="3" autocomplete="name"></div>
+      <div class="campo"><label for="p-tel">Teléfono</label><input id="p-tel" name="tel" type="tel" required minlength="9" autocomplete="tel" inputmode="tel"></div>
+      <div class="campo"><label for="p-correo">Correo</label><input id="p-correo" name="correo" type="email" required autocomplete="email"></div>
+      <div class="campo p-dir"><label for="p-dir">Dirección</label><input id="p-dir" name="dir" autocomplete="street-address" placeholder="Calle, número y piso"></div>
+      <div class="form__fila">
+        <div class="campo p-cp"><label for="p-cp">Código postal</label><input id="p-cp" name="cp" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></div>
+        <div class="campo p-pob"><label for="p-pob">Población</label><input id="p-pob" name="pob" autocomplete="address-level2"></div>
+      </div>
+      <div class="campo p-prov"><label for="p-prov">Provincia</label><input id="p-prov" name="prov" autocomplete="address-level1"></div>
+      <div class="campo"><label for="p-factura">Factura a nombre de empresa (opcional)</label><input id="p-factura" name="factura" placeholder="Razón social y NIF"></div>
+      <div class="campo"><label for="p-nota">¿Algo que debamos saber? (opcional)</label><input id="p-nota" name="nota" placeholder="Ej. modelo y año del coche"></div>
+      <p class="cesta__pago" id="cesta-pago"></p>
+      <label class="campo--chk"><input type="checkbox" id="p-acepto" required><span>He leído las <a href="condiciones.html" target="_blank">condiciones de venta</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a></span></label>
+      <input class="oculto" name="web" id="p-web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn--azul" type="submit" id="cesta-enviar">Enviar el pedido</button>
+      <p class="cesta__nota">No te cobramos nada hasta confirmarte por WhatsApp o por correo que tenemos la batería, el total y el plazo.</p>
+      <div class="cesta__error" id="cesta-error" role="alert" hidden></div>
+    </form>
+    <div class="cesta__ok" id="cesta-ok" hidden>
+      <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a7f45"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>Pedido recibido</h3>
+      <p>Número de pedido: <b id="ok-num"></b></p>
+      <p id="ok-tx"></p>
+      <button class="btn btn--azul" type="button" data-cerrar>Cerrar</button>
     </div>
   </div>
 </dialog>

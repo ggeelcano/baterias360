@@ -244,25 +244,95 @@ function anadir(id, c) {
   av.textContent = `Añadida al carrito: ${porId[id].n}`;
   av.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => av.classList.remove('ver'), 2600);
 }
-$('#abrir-cesta').addEventListener('click', () => { pintarCesta(); dCesta.showModal(); });
+$('#abrir-cesta').addEventListener('click', () => { pintarCesta(); paso('cesta'); dCesta.showModal(); });
 dCesta.addEventListener('click', e => {
   if (e.target === dCesta) { dCesta.close(); return; }
   const b = e.target.closest('[data-cant]');
   if (b) { const l = cesta.find(x => x.id === +b.dataset.cant); l.c = Math.max(1, Math.min(20, l.c + +b.dataset.d)); guardar(); pintarCesta(); }
   const q = e.target.closest('[data-quitar]');
   if (q) { cesta = cesta.filter(x => x.id !== +q.dataset.quitar); guardar(); pintarCesta(); }
+  if (e.target.closest('#cesta-wa2')) abrirWA(textoWA(true));
 });
 $('#c-entrega').addEventListener('change', pintarCesta);
-$('#cesta-pedir').addEventListener('click', () => {
+// ---------- pedido: carrito → tus datos → recibido ----------
+const API = location.hostname === 'localhost' ? 'http://localhost:8787/pedido' : 'https://baterias360-pedidos.josugarciandia.workers.dev/pedido';
+const fDatos = $('#cesta-datos'), pOk = $('#cesta-ok');
+const PAGO = {
+  envio: 'Pago por transferencia bancaria: al confirmarte el pedido te damos la cuenta, y lo enviamos en cuanto llega el pago.',
+  tienda: 'Pagas en la tienda de Pozoblanco cuando la recoges.',
+  domicilio: 'Te decimos el precio del cambio a domicilio y pagas cuando te la instalamos.',
+};
+const OKTX = {
+  envio: t => `Total: ${t}. Te hemos mandado una copia por correo. Te escribimos para confirmar que la tenemos y darte la cuenta para la transferencia. En cuanto llega el pago te la enviamos, y la recibes en 48/72 horas.`,
+  tienda: t => `Total: ${t}. Te hemos mandado una copia por correo. Te avisamos en cuanto esté preparada para que pases a recogerla.`,
+  domicilio: t => `Baterías: ${t}. Te hemos mandado una copia por correo. Te llamamos para acordar el día y decirte el precio del cambio a domicilio.`,
+};
+const FALTA = { nombre: 'nombre', tel: 'teléfono', correo: 'correo', dir: 'dirección', cp: 'código postal, población y provincia', pob: 'población', acepto: 'aceptar las condiciones', lineas: 'el carrito', entrega: 'forma de entrega' };
+function paso(n) {
+  $('#cesta-lista').hidden = n !== 'cesta';
+  $('#cesta-pie').hidden = n !== 'cesta' || !cesta.length;
+  fDatos.hidden = n !== 'datos';
+  pOk.hidden = n !== 'ok';
+  $('#cesta-t').textContent = n === 'datos' ? 'Tus datos' : n === 'ok' ? 'Pedido enviado' : 'Tu carrito';
+}
+function camposEntrega() {
+  const ent = $('#c-entrega'), v = ent.value;
+  const ver = { 'p-dir': v !== 'tienda', 'p-cp': v === 'envio', 'p-pob': v !== 'tienda', 'p-prov': v === 'envio' };
+  for (const [k, si] of Object.entries(ver)) { const c = $('.' + k); c.hidden = !si; $('input', c).required = si; }
+  const fila = $('.p-cp').parentElement;
+  fila.hidden = v === 'tienda'; fila.classList.toggle('uno', v !== 'envio');
+  $('#cesta-pago').textContent = PAGO[v];
+  const { sub, tot, n } = sumas();
+  $('#cesta-resumen').innerHTML = `${n} ${n === 1 ? 'batería' : 'baterías'} · ${esc(ent.options[ent.selectedIndex].text)} · <b>Total ${eur(v === 'envio' ? tot : sub)}</b>`;
+}
+function textoWA(conDatos) {
   const ent = $('#c-entrega');
   const { sub, tot } = sumas();
   const lineas = cesta.map(l => `- ${l.c} × ${porId[l.id].n} (${eur(porId[l.id].pr * l.c)})`).join('\n');
-  const txt = `Hola, quiero hacer este pedido:\n${lineas}\nEntrega: ${ent.options[ent.selectedIndex].text}\nTotal: ${eur(ent.value === 'envio' ? tot : sub)}${ent.value === 'envio' ? ' con envío' : ''}`;
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+  let t = `Hola, quiero hacer este pedido:\n${lineas}\nEntrega: ${ent.options[ent.selectedIndex].text}\nTotal: ${eur(ent.value === 'envio' ? tot : sub)}${ent.value === 'envio' ? ' con envío' : ''}`;
+  if (conDatos) {
+    const v = k => $('#p-' + k).value.trim();
+    t += `\n\nMis datos:\n${v('nombre')}\n${v('tel')} · ${v('correo')}`;
+    if (ent.value !== 'tienda') t += `\n${v('dir')}${v('cp') ? ', ' + v('cp') : ''} ${v('pob')}${v('prov') ? ' (' + v('prov') + ')' : ''}`;
+    if (v('factura')) t += `\nFactura: ${v('factura')}`;
+    if (v('nota')) t += `\nNota: ${v('nota')}`;
+  }
+  return t;
+}
+const abrirWA = t => window.open(`https://wa.me/${WA}?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+$('#cesta-pedir').addEventListener('click', () => { camposEntrega(); $('#cesta-error').hidden = true; paso('datos'); $('#p-nombre').focus(); });
+$('#cesta-volver').addEventListener('click', () => paso('cesta'));
+$('#cesta-wa').addEventListener('click', () => abrirWA(textoWA(false)));
+fDatos.addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#cesta-enviar'), err = $('#cesta-error');
+  err.hidden = true;
+  const ent = $('#c-entrega').value;
+  const d = { lineas: cesta.map(l => ({ id: l.id, c: l.c })), entrega: ent, acepto: $('#p-acepto').checked, web: $('#p-web').value };
+  for (const k of ['nombre', 'tel', 'correo', 'dir', 'cp', 'pob', 'prov', 'factura', 'nota']) d[k] = $('#p-' + k).value.trim();
+  b.disabled = true; b.textContent = 'Enviando…';
+  let r = null;
+  try { r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })).json(); } catch (x) {}
+  b.disabled = false; b.textContent = 'Enviar el pedido';
+  if (r && r.ok) {
+    $('#ok-num').textContent = r.num;
+    $('#ok-tx').textContent = OKTX[ent](eur(r.total));
+    cesta = []; guardar(); pintarCesta(); fDatos.reset();
+    paso('ok');
+    return;
+  }
+  if (r && r.error === 'faltan') {
+    err.textContent = 'Revisa: ' + r.faltan.map(k => FALTA[k] || k).join(', ') + '.';
+  } else if (r && r.error === 'agotada') {
+    err.textContent = `Se acaba de agotar: ${r.agotadas.join(', ')}. Quítala del carrito para seguir con el resto del pedido.`;
+  } else {
+    err.innerHTML = 'No hemos podido enviar el pedido desde la web. Mándanoslo por WhatsApp con tus datos y te atendemos igual.<button class="btn btn--azul" type="button" id="cesta-wa2">Enviar el pedido por WhatsApp</button>';
+  }
+  err.hidden = false;
 });
 pintarCesta();
 // desde las páginas de cada batería se llega con /#cesta
-if (location.hash === '#cesta' && cesta.length) { dCesta.showModal(); history.replaceState(null, '', location.pathname); }
+if (location.hash === '#cesta' && cesta.length) { paso('cesta'); dCesta.showModal(); history.replaceState(null, '', location.pathname); }
 
 // ---------- formularios a WhatsApp ----------
 $('#form-dom').addEventListener('submit', e => {
