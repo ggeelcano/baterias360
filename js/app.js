@@ -3,7 +3,7 @@ import { PRODUCTOS, CAT_TXT } from './datos.js';
 import { gama, esDe, porOrden, ORDEN_MARCAS, ORDEN_GAMAS, ESCAPARATE } from './gamas.js';
 
 const WA = '34617491515';
-const ENVIO = 9.95;
+const ENVIO = 9.95; // por pedido. Las de fregadoras y plataformas salen de otro almacén y llevan el suyo (p.env), también por pedido
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const eur = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -16,29 +16,31 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const polTxt = p => p.pol ? `+ ${p.pol === 'derecha' ? 'dcha.' : 'izq.'}` : '';
 function lineaDatos(p) {
   const a = [];
-  if (p.v === 6 || (p.cons && p.v !== 12)) a.push(p.v + ' V');
+  if (p.v === 6 || p.cat === 'traccion' || (p.cons && p.v !== 12)) a.push(String(p.v).replace('.', ',') + ' V');
   if (p.ah) a.push(String(p.ah).replace('.', ',') + ' Ah');
   if (p.en) a.push(p.en + ' A');
   return a.join(' · ');
 }
 // misma URL que genera _tools/paginas.mjs
 const slug = p => `${p.n} ${p.ah && !p.cons ? p.ah + "ah" : ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const tecTxt = p => p.tec ? ((p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && p.cat !== 'solar' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional';
+const deMaq = p => p.cat === 'solar' || p.cat === 'traccion'; // ni Start-Stop ni lado del positivo
+const tecTxt = p => p.tec ? ((p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && !deMaq(p) ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional';
 const medTxt = p => p.d ? `${p.d[0]} × ${p.d[1]} × ${p.d[2]} mm` : '';
 
 // ---------- búsqueda ----------
 function coincide(p, q) {
   if (!q) return true;
-  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${String(p.ah).replace('.', ',')} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec} ${p.eq || ''} ${p.cat === 'solar' ? 'placas solares caravana autocaravana camper' : ''}`);
+  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${String(p.ah).replace('.', ',')} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec} ${p.eq || ''} ${p.cat === 'solar' ? 'placas solares caravana autocaravana camper' : ''}${p.cat === 'traccion' ? `${p.v}v semitraccion traccion ciclo profundo bateria para fregadoras barredoras plataformas elevadoras de tijera carros de golf buggy` : ''}`);
   const tSin = t.replace(/[\s.-]/g, '');
   return norm(q).split(' ').every(w => t.includes(w) || tSin.includes(w.replace(/[\s.-]/g, '')));
 }
 
 // ---------- catálogo y filtros ----------
 const F = { cat: 'coche', q: '', marca: '', gama: '', ah: '', pol: '', ss: false, orden: 'dest' };
-const DEST = [165, 166, 167, 203, 268, 288, 297, 500010, 500014, 500027, 500056, 500009, 500036, 500012, 500032]; // las más vendidas, primero; en solar, una de cada tipo
+const DEST = [165, 166, 167, 203, 268, 288, 297, 500010, 500014, 500027, 500056, 500009, 500036, 500012, 500032,
+  600021, 600041, 600037, 600024, 600010, 600022, 600032, 600013, 600007, 600025, 600031, 600023]; // las más vendidas, primero; en solar, una de cada tipo; en fregadoras, las que más se piden
 const DEST_N = [108145, 500010, 500139, 500027, 367, 152227, 500009, 107054, 500031, 166265, 500140, 500081]; // náutica y caravanas: mezcla de las que hay en 48/72 h y las de consultar
-const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V', solar: 'baterías para energía solar' };
+const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V', solar: 'baterías para energía solar', traccion: 'baterías para fregadoras, plataformas elevadoras y carros de golf' };
 const POR_PAG = 12;
 let mostrados = POR_PAG;
 const lista = $('#productos'), resultado = $('#resultado'), verMas = $('#ver-mas');
@@ -50,7 +52,7 @@ function filtrar() {
   if (F.gama && !F.q) r = r.filter(p => gama(p) === F.gama);
   if (F.ah) { const [a, b] = F.ah.split('-').map(Number); r = r.filter(p => p.ah >= a && p.ah <= b); }
   if (F.pol) r = r.filter(p => p.pol === F.pol);
-  if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && p.cat !== 'solar');
+  if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && !deMaq(p));
   const o = F.orden;
   const D = F.cat === 'nautica' && !F.q ? DEST_N : DEST, dest = p => { const i = D.indexOf(p.id); return i < 0 ? 99 : i; };
   r.sort((a, b) => (!!a.ag - !!b.ag) || (o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr)));
@@ -78,6 +80,7 @@ const ZONA = {
   camion: ['Baterías de camión y agrícola', 'para camión y agrícola', 'Para camiones, tractores y maquinaria.'],
   nautica: ['Baterías de náutica y caravanas', 'para náutica y caravanas', 'Para barcos, caravanas y autocaravanas.'],
   solar: ['Baterías para energía solar', 'para energía solar', 'Para placas solares en casa, en el campo o en la caravana.'],
+  traccion: ['Baterías para fregadoras y plataformas', 'para fregadoras y plataformas', 'También para barredoras y carros de golf.'],
   clasico: ['Baterías para clásicos de 6 V', 'para clásicos de 6 V', 'Para coches antiguos de 6 voltios.'],
 };
 const LOGOS = { Varta: ['30', 420], Exide: ['32', 216], Tudor: ['29', 274] };
@@ -106,8 +109,10 @@ function pintar(reset = true) {
   resultado.innerHTML = r.length ? (F.q ? `${r.length} ${r.length === 1 ? 'batería' : 'baterías'} para «${esc(F.q)}» en todo el catálogo` : `${r.length} ${EN_TXT[F.cat]}`) : `No hay ${donde} con esos filtros. Prueba a quitar alguno o <a href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, busco una batería: ' + (F.q || ''))}" target="_blank" rel="noopener">pregúntanos por WhatsApp</a>.`;
   verMas.hidden = r.length <= mostrados;
   const solar = !F.q && F.cat === 'solar';
-  $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto' || solar;
-  $('#f-pol').closest('.campo').hidden = solar;
+  const trac = !F.q && F.cat === 'traccion';
+  $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto' || solar || trac;
+  $('#f-pol').closest('.campo').hidden = solar || trac;
+  $('#nota-trac').hidden = !trac;
   $('#nota-cons').hidden = !(solar || !F.q && F.cat === 'nautica');
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
   pintarFichas();
@@ -125,8 +130,8 @@ function pintarFichas() {
   const conMarca = deCat.filter(p => !F.marca || p.m === F.marca);
   const gamas = [...new Set(conMarca.map(gama))].sort(porOrden(ORDEN_GAMAS));
   // en coche y camión cada marca tiene sus gamas: salen al elegir la marca. En moto el tipo vale para todas.
-  fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica' && F.cat !== 'solar');
-  fg.innerHTML = `<span>${F.cat === 'moto' || F.cat === 'solar' || F.cat === 'nautica' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
+  fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica' && F.cat !== 'solar' && F.cat !== 'traccion');
+  fg.innerHTML = `<span>${F.cat === 'traccion' ? 'Voltaje' : F.cat === 'moto' || F.cat === 'solar' || F.cat === 'nautica' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
 }
 $('.filtros').addEventListener('click', e => {
   const b = e.target.closest('[data-fm],[data-fg]'); if (!b) return;
@@ -138,7 +143,7 @@ $('.filtros').addEventListener('click', e => {
 // cuántas hay de cada tipo
 $$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => esDe(p, el.dataset.cuenta)).length; el.textContent = n + ' modelos'; });
 
-$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; if (F.cat === 'solar') { F.pol = $('#f-pol').value = ''; F.ss = $('#f-ss').checked = false; } $('#f-q').value = ''; pintar(); }));
+$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; if (F.cat === 'solar' || F.cat === 'traccion') { F.pol = $('#f-pol').value = ''; F.ss = $('#f-ss').checked = false; } $('#f-q').value = ''; pintar(); }));
 $('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); if (F.q) F.marca = F.gama = ''; pintar(); });
 $('#f-ah').addEventListener('change', e => { F.ah = e.target.value; pintar(); });
 $('#f-pol').addEventListener('change', e => { F.pol = e.target.value; pintar(); });
@@ -239,7 +244,7 @@ function polLargo(p) {
 }
 async function ponerVista(v) {
   vista = v;
-  const con3d = gl && actual.d && !actual.cons;
+  const con3d = gl && actual.d && !actual.cons && !deMaq(actual);
   if (!con3d) vista = 'foto';
   $$('.ficha__vistas [data-vista]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vista === vista)));
   $('.ficha__vistas').hidden = !con3d;
@@ -267,17 +272,17 @@ function abrirFicha(id, v = 'foto') {
   $('#ficha-anadir').hidden = $('#ficha-cant').hidden = !!p.cons;
   $('#ficha-stock').hidden = !p.cons;
   $('#ficha-stock').href = waStock(p);
-  $('#ficha-plazo').textContent = p.cons ? 'Envío a casa por 9,95 €. Te decimos el plazo antes de pagar' : 'Envío a casa en 48/72 horas por 9,95 €';
+  $('#ficha-plazo').textContent = p.cons ? 'Envío a casa por 9,95 €. Te decimos el plazo antes de pagar' : p.env ? `Envío a casa en 2 a 4 días laborables: ${eur(p.env)} por pedido, pidas una o varias` : 'Envío a casa en 48/72 horas por 9,95 €';
   const f = $('#ficha-foto'); f.src = `img/p/${p.id}.webp`; f.alt = p.n;
   $('#ficha-datos').innerHTML =
-    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && String(p.ah).replace('.', ',') + ' Ah' + (p.cx ? ` (${p.cx})` : '')) +
+    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', String(p.v || 12).replace('.', ',') + ' V') + filaDato('Capacidad', p.ah && String(p.ah).replace('.', ',') + ' Ah' + (p.cx ? ` (${p.cx})` : '')) +
     filaDato('Arranque en frío', p.en && p.en + ' A (EN)') + filaDato('Medidas', medTxt(p) ? medTxt(p) + '<br><small>largo × ancho × alto</small>' : 'Consúltanos') +
-    filaDato('Positivo', p.cat !== 'solar' && polLargo(p)) + filaDato('Tecnología', tecTxt(p)) +
+    filaDato('Positivo', !deMaq(p) && polLargo(p)) + filaDato('Versión', p.nt && esc(p.nt[0].toUpperCase() + p.nt.slice(1))) + filaDato('Tecnología', tecTxt(p)) +
     filaDato('Peso', p.kg && String(p.kg).replace('.', ',') + ' kg') + filaDato('Garantía', p.gar ? p.gar + (p.gar === 1 ? ' año' : ' años') : 'Oficial del fabricante');
   $('#ficha-cant').value = 1;
   $('#ficha-pag').href = `bateria/${slug(p)}.html`;
-  $('#ficha-wa').textContent = p.cat === 'solar' ? '¿No sabes cuántos amperios necesitas? Pregúntanos por WhatsApp' : `¿Es la de tu ${p.cat === 'moto' ? 'moto' : 'coche'}? Pregúntanos por WhatsApp`;
-  $('#ficha-wa').href = p.cat === 'solar' ? `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, estoy mirando la ${p.n}. La quiero para: `)}` : `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${String(p.ah).replace('.', ',')} Ah) le vale a mi ${p.cat === 'moto' ? 'moto' : 'coche'}? Marca, modelo y año: `)}`;
+  $('#ficha-wa').textContent = p.cat === 'solar' ? '¿No sabes cuántos amperios necesitas? Pregúntanos por WhatsApp' : p.cat === 'traccion' ? '¿Es la de tu máquina? Pregúntanos por WhatsApp' : `¿Es la de tu ${p.cat === 'moto' ? 'moto' : 'coche'}? Pregúntanos por WhatsApp`;
+  $('#ficha-wa').href = deMaq(p) ? `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, estoy mirando la ${p.n}. La quiero para: `)}` : `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${String(p.ah).replace('.', ',')} Ah) le vale a mi ${p.cat === 'moto' ? 'moto' : 'coche'}? Marca, modelo y año: `)}`;
   if (!ficha.open) ficha.showModal();
   sug.hidden = true;
   ponerVista(v);
@@ -304,7 +309,10 @@ let cesta = [];
 try { cesta = JSON.parse(localStorage.getItem('sb-cesta') || '[]').filter(l => porId[l.id] && !porId[l.id].cons); } catch (e) {}
 const dCesta = $('#cesta');
 function guardar() { try { localStorage.setItem('sb-cesta', JSON.stringify(cesta)); } catch (e) {} }
-function sumas() { const sub = cesta.reduce((s, l) => s + porId[l.id].pr * l.c, 0); return { sub, tot: sub + (cesta.length ? ENVIO : 0), n: cesta.reduce((s, l) => s + l.c, 0) }; }
+// un envío por pedido y por almacén: 9,95 € las de siempre y 30,25 € las de fregadoras y plataformas (igual que en pedidos-worker)
+const envios = () => [...new Set(cesta.map(l => porId[l.id].env || ENVIO))].sort((a, b) => a - b);
+const plazo = () => { const e = envios(); return e.length > 1 ? 'en dos paquetes, uno en 48/72 horas y otro en 2 a 4 días laborables' : e[0] > ENVIO ? 'en 2 a 4 días laborables' : 'en 48/72 horas'; };
+function sumas() { const sub = cesta.reduce((s, l) => s + porId[l.id].pr * l.c, 0); return { sub, tot: sub + envios().reduce((s, x) => s + x, 0), n: cesta.reduce((s, l) => s + l.c, 0) }; }
 function pintarCesta() {
   const { sub, tot, n } = sumas();
   $('#cuenta-cesta').textContent = n;
@@ -315,6 +323,11 @@ function pintarCesta() {
   }).join('') : '<li class="cesta__vacia">Tu carrito está vacío.</li>';
   $('#cesta-pie').hidden = !cesta.length;
   $('#cesta-sub').textContent = eur(sub);
+  const env = envios(), otro = env.find(x => x !== ENVIO);
+  $('#cesta-env').hidden = !env.includes(ENVIO);
+  $('#cesta-env2').hidden = !otro;
+  $('#cesta-env2 span').textContent = env.length > 1 ? 'Envío de las de fregadora y plataforma' : 'Envío a casa (península)';
+  $('#cesta-env2 b').textContent = otro ? eur(otro) : '';
   $('#cesta-total').textContent = eur(tot);
 }
 let tAviso = 0;
@@ -339,7 +352,7 @@ dCesta.addEventListener('click', e => {
 // ---------- pedido: carrito → tus datos → recibido ----------
 const API = location.hostname === 'localhost' ? 'http://localhost:8787/pedido' : 'https://baterias360-pedidos.josugarciandia.workers.dev/pedido';
 const fDatos = $('#cesta-datos'), pOk = $('#cesta-ok');
-const OKTX = t => `Total: ${t}. Te hemos mandado una copia por correo. Te escribimos para confirmar que la tenemos y darte la cuenta para la transferencia. En cuanto llega el pago te la enviamos, y la recibes en 48/72 horas.`;
+const OKTX = t => `Total: ${t}. Te hemos mandado una copia por correo. Te escribimos para confirmar que la tenemos y darte la cuenta para la transferencia. En cuanto llega el pago te lo enviamos, y lo recibes ${plazo()}.`;
 const FALTA = { nombre: 'nombre', tel: 'teléfono', correo: 'correo', dir: 'dirección', cp: 'código postal, población y provincia', pob: 'población', acepto: 'aceptar las condiciones', lineas: 'el carrito', entrega: 'forma de entrega' };
 function paso(n) {
   $('#cesta-lista').hidden = n !== 'cesta';
@@ -350,7 +363,7 @@ function paso(n) {
 }
 function resumen() {
   const { tot, n } = sumas();
-  $('#cesta-resumen').innerHTML = `${n} ${n === 1 ? 'batería' : 'baterías'} · Envío a casa en 48/72 h · <b>Total ${eur(tot)}</b>`;
+  $('#cesta-resumen').innerHTML = `${n} ${n === 1 ? 'batería' : 'baterías'} · Envío a casa ${plazo().replace('48/72 horas', '48/72 h')} · <b>Total ${eur(tot)}</b>`;
 }
 function textoWA(conDatos) {
   const { tot } = sumas();

@@ -1,13 +1,14 @@
 // Gama de cada batería tal como la pide la tienda: Varta por colores, Exide y Tudor por línea, moto por tipo.
 // Lo usan el catálogo (js/app.js) y los bloques de marcas de la portada.
-export const ORDEN_MARCAS = ['Varta', 'Exide', 'Tudor', 'Intact', 'Yuasa', 'Hankook', 'Tensite', 'Victron', 'Rolls', 'U-Power', 'Fullriver', 'Ritar', 'Numax'];
-export const ORDEN_GAMAS = ['Black', 'Blue', 'Silver', 'Classic', 'Standard', 'Excell', 'Technica', 'Premium', 'High Tech', 'SMF', 'Prime', 'EFB', 'AGM', 'Convencional', 'Gel', 'Litio', 'Plomo abierto'];
+export const ORDEN_MARCAS = ['Varta', 'Exide', 'Tudor', 'Intact', 'Yuasa', 'Hankook', 'Trojan', 'Pacer', 'Tensite', 'Victron', 'Rolls', 'U-Power', 'Fullriver', 'Ritar', 'Numax'];
+export const ORDEN_GAMAS = ['Black', 'Blue', 'Silver', 'Classic', 'Standard', 'Excell', 'Technica', 'Premium', 'High Tech', 'SMF', 'Prime', 'EFB', 'AGM', 'Convencional', 'Gel', 'Litio', 'Plomo abierto', '6 V', '8 V', '12 V'];
 
 // algunas solares salen también en náutica y caravanas (tb)
 export const esDe = (p, c) => p.cat === c || p.tb === c;
 
 export function gama(p) {
   if (p.cat === 'solar') return p.tec;
+  if (p.cat === 'traccion') return Math.floor(p.v) + ' V';
   if (p.cat === 'moto') return p.tec || (/^(SLA|MF)$/.test(p.l) ? 'AGM' : 'Convencional');
   if (p.cat === 'nautica') return p.tec || 'Convencional';
   if (p.cat === 'clasico') return p.l;

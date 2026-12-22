@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Baterías 360 · Baterías Varta, Exide y Tudor con envío a casa</title>
 <link rel="canonical" href="https://baterias360.es/">
-<meta name="description" content="Tienda online de baterías Varta, Exide y Tudor para coche, moto, camión, náutica, caravanas y energía solar. Garantía oficial y envío a casa en 48/72 h por 9,95 €.">
+<meta name="description" content="Tienda online de baterías Varta, Exide y Tudor para coche, moto, camión, náutica, caravanas y energía solar, y Trojan para fregadoras. Garantía oficial y envío a casa.">
 <meta property="og:title" content="Baterías 360 · Varta, Exide y Tudor con envío a casa">
 <meta property="og:description" content="Baterías de coche, moto, camión y náutica con garantía oficial. Te llegan a casa en 48/72 h por 9,95 €.">
 <meta property="og:image" content="https://baterias360.es/img/og.png?v=2">
@@ -16,7 +16,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=5">
+<link rel="stylesheet" href="css/estilo.css?v=6">
 <script>
   // las medidas en 3D de la ficha solo si el navegador tiene WebGL
   (function () { try { var c = document.createElement('canvas'); if (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) document.documentElement.classList.add('gl'); } catch (e) {} })();
@@ -59,11 +59,12 @@
         <li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li>
         <li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li>
         <li><a href="#tienda" data-cat="solar">Energía solar</a></li>
+        <li><a href="#tienda" data-cat="traccion">Fregadoras y plataformas</a></li>
         <li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li>
         <li><a href="#tienda" data-marca="Varta">Varta</a></li>
         <li><a href="#tienda" data-marca="Exide">Exide</a></li>
         <li><a href="#tienda" data-marca="Tudor">Tudor</a></li>
-        <li><a href="#info">Envíos y devoluciones</a></li>
+        <li><a href="#info">Envíos</a></li>
       </ul>
     </div>
   </nav>
@@ -170,6 +171,7 @@
         <li><a href="#tienda" data-cat="camion"><img src="img/cat-camion.webp" alt="" width="420" height="420" loading="lazy"><b>Camión y agrícola</b><span data-cuenta="camion"></span></a></li>
         <li><a href="#tienda" data-cat="nautica"><img src="img/cat-nautica.webp" alt="" width="420" height="420" loading="lazy"><b>Náutica y caravanas</b><span data-cuenta="nautica"></span></a></li>
         <li><a href="#tienda" data-cat="solar"><img src="img/cat-solar.webp" alt="" width="420" height="420" loading="lazy"><b>Energía solar</b><span data-cuenta="solar"></span></a></li>
+        <li><a href="#tienda" data-cat="traccion"><img src="img/cat-traccion.webp" alt="" width="420" height="420" loading="lazy"><b>Fregadoras y plataformas</b><span data-cuenta="traccion"></span></a></li>
         <li><a href="#tienda" data-cat="clasico"><img src="img/cat-clasico.webp" alt="" width="420" height="420" loading="lazy"><b>Clásicos 6 V</b><span data-cuenta="clasico"></span></a></li>
       </ul>
     </div>
@@ -191,6 +193,7 @@
           <button type="button" role="tab" data-tab="camion" aria-selected="false">Camión y agrícola</button>
           <button type="button" role="tab" data-tab="nautica" aria-selected="false">Náutica y caravanas</button>
           <button type="button" role="tab" data-tab="solar" aria-selected="false">Energía solar</button>
+          <button type="button" role="tab" data-tab="traccion" aria-selected="false">Fregadoras y plataformas</button>
           <button type="button" role="tab" data-tab="clasico" aria-selected="false">Clásicos 6 V</button>
         </div>
         <div class="fichas" id="f-marcas" role="group" aria-label="Marca"></div>
@@ -207,6 +210,7 @@
         </div>
       </div>
       <p class="nota-cons" id="nota-cons" hidden>Si la batería lleva el botón «Consultar stock», púlsalo y te decimos por WhatsApp si la hay y cuándo te llega, antes de pagar nada. El envío cuesta lo mismo: 9,95 €.</p>
+      <div class="nota-cons nota-trac" id="nota-trac" hidden><p>El envío de estas baterías cuesta 30,25 € por pedido, pidas una o las cuatro de la máquina, y llegan en 2 a 4 días laborables.</p><p><span>¿Es para una <b>carretilla elevadora</b>?</span> <a class="btn" href="https://wa.me/34617491515?text=Hola%2C%20necesito%20una%20bater%C3%ADa%20para%20una%20carretilla%20elevadora.%20Marca%20y%20modelo%3A%20" target="_blank" rel="noopener">Pídenos precio</a></p></div>
       <p class="resultado" id="resultado" aria-live="polite"></p>
       <ul class="productos" id="productos"></ul>
       <div class="mas"><button type="button" class="btn" id="ver-mas" hidden>Ver más baterías</button></div>
@@ -221,7 +225,7 @@
       <div class="acordeon">
         <details>
           <summary>Envíos</summary>
-          <p>Los gastos de envío en península son de 9,95 € (IVA incluido) y se suman al precio de la compra. Gracias a nuestro acuerdo con la red ONTIME, en cuanto el pedido está preparado y embalado te llega en un máximo de 72 horas. En las baterías con el botón «Consultar stock» el plazo te lo decimos antes de pagar.</p>
+          <p>Los gastos de envío en península son de 9,95 € (IVA incluido) y se suman al precio de la compra. Gracias a nuestro acuerdo con la red ONTIME, en cuanto el pedido está preparado y embalado te llega en un máximo de 72 horas. En las baterías con el botón «Consultar stock» el plazo te lo decimos antes de pagar. Las de fregadoras y plataformas elevadoras salen de otro almacén: su envío cuesta 30,25 € por pedido, sean una o varias, y llegan en 2 a 4 días laborables.</p>
         </details>
         <details>
           <summary>Devoluciones</summary>
@@ -248,7 +252,7 @@
     </div>
     <div>
       <h2>Tienda</h2>
-      <ul><li><a href="#tienda" data-cat="coche">Baterías de coche</a></li><li><a href="#tienda" data-cat="moto">Baterías de moto</a></li><li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li><li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li><li><a href="#tienda" data-cat="solar">Energía solar</a></li><li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li></ul>
+      <ul><li><a href="#tienda" data-cat="coche">Baterías de coche</a></li><li><a href="#tienda" data-cat="moto">Baterías de moto</a></li><li><a href="#tienda" data-cat="camion">Camión y agrícola</a></li><li><a href="#tienda" data-cat="nautica">Náutica y caravanas</a></li><li><a href="#tienda" data-cat="solar">Energía solar</a></li><li><a href="#tienda" data-cat="traccion">Fregadoras y plataformas</a></li><li><a href="#tienda" data-cat="clasico">Clásicos 6 V</a></li></ul>
     </div>
     <div>
       <h2>Información</h2>
@@ -310,7 +314,8 @@
     <ul class="cesta__lista" id="cesta-lista"></ul>
     <div class="cesta__pie" id="cesta-pie">
       <p><span>Productos</span><b id="cesta-sub"></b></p>
-      <p><span>Envío a casa (península)</span><b>9,95 €</b></p>
+      <p id="cesta-env"><span>Envío a casa (península)</span><b>9,95 €</b></p>
+      <p id="cesta-env2" hidden><span></span><b></b></p>
       <p class="cesta__total"><span>Total (IVA incl.)</span><b id="cesta-total"></b></p>
       <button class="btn btn--azul" type="button" id="cesta-pedir">Hacer el pedido</button>
       <button class="btn" type="button" data-cerrar>Seguir comprando</button>
@@ -349,6 +354,6 @@
 
 <div class="aviso-cesta" id="aviso-cesta" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?v=6"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>
