@@ -61,7 +61,7 @@ p{margin:0 0 1em}
 .cab__menu{display:none}
 .menu{background:var(--azul)}
 .menu__ul{display:flex;list-style:none;margin:0;padding:0;gap:0;overflow-x:auto;scrollbar-width:none}
-.menu__ul a{display:block;padding:14px 12px;color:#fff;font-weight:600;text-decoration:none;font-size:.95rem;white-space:nowrap}
+.menu__ul a{display:block;padding:14px 11.5px;color:#fff;font-weight:600;text-decoration:none;font-size:.95rem;white-space:nowrap}
 .menu__ul li:first-child a{padding-left:0}
 .menu__ul a:hover{background:var(--azul2)}
 
