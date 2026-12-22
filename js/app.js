@@ -16,28 +16,28 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const polTxt = p => p.pol ? `+ ${p.pol === 'derecha' ? 'dcha.' : 'izq.'}` : '';
 function lineaDatos(p) {
   const a = [];
-  if (p.v === 6) a.push('6 V');
+  if (p.v === 6 || (p.cons && p.v !== 12)) a.push(p.v + ' V');
   if (p.ah) a.push(String(p.ah).replace('.', ',') + ' Ah');
   if (p.en) a.push(p.en + ' A');
   return a.join(' · ');
 }
 // misma URL que genera _tools/paginas.mjs
-const slug = p => `${p.n} ${p.ah ? p.ah + "ah" : ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const tecTxt = p => p.tec ? ((p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional';
+const slug = p => `${p.n} ${p.ah && !p.cons ? p.ah + "ah" : ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const tecTxt = p => p.tec ? ((p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && p.cat !== 'solar' ? p.tec + ' (válida para Start-Stop)' : p.tec) : 'Convencional';
 const medTxt = p => p.d ? `${p.d[0]} × ${p.d[1]} × ${p.d[2]} mm` : '';
 
 // ---------- búsqueda ----------
 function coincide(p, q) {
   if (!q) return true;
-  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${String(p.ah).replace('.', ',')} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec} ${p.eq || ''}`);
+  const t = norm(`${p.n} ${p.mod} ${p.ah}ah ${String(p.ah).replace('.', ',')} ah ${p.en || ''} ${CAT_TXT[p.cat]} ${p.tec} ${p.eq || ''} ${p.cat === 'solar' ? 'placas solares caravana autocaravana camper' : ''}`);
   const tSin = t.replace(/[\s.-]/g, '');
   return norm(q).split(' ').every(w => t.includes(w) || tSin.includes(w.replace(/[\s.-]/g, '')));
 }
 
 // ---------- catálogo y filtros ----------
 const F = { cat: 'coche', q: '', marca: '', gama: '', ah: '', pol: '', ss: false, orden: 'dest' };
-const DEST = [165, 166, 167, 203, 268, 288, 297]; // las más vendidas, primero
-const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V' };
+const DEST = [165, 166, 167, 203, 268, 288, 297, 500010, 500014, 500027, 500056, 500009, 500036, 500012, 500032]; // las más vendidas, primero; en solar, una de cada tipo
+const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V', solar: 'baterías para energía solar' };
 const POR_PAG = 12;
 let mostrados = POR_PAG;
 const lista = $('#productos'), resultado = $('#resultado'), verMas = $('#ver-mas');
@@ -49,13 +49,15 @@ function filtrar() {
   if (F.gama && !F.q) r = r.filter(p => gama(p) === F.gama);
   if (F.ah) { const [a, b] = F.ah.split('-').map(Number); r = r.filter(p => p.ah >= a && p.ah <= b); }
   if (F.pol) r = r.filter(p => p.pol === F.pol);
-  if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto');
+  if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && p.cat !== 'solar');
   const o = F.orden;
   const dest = p => { const i = DEST.indexOf(p.id); return i < 0 ? 99 : i; };
   r.sort((a, b) => (!!a.ag - !!b.ag) || (o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr)));
   return r;
 }
 
+// las de «Consultar stock» no van al carrito: se preguntan por WhatsApp y Óscar confirma plazo antes de cobrar
+const waStock = p => `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿tenéis stock de la ${p.n}? ¿Cuándo me llegaría?`)}`;
 function tarjeta(p) {
   const pol = p.pol ? ` · <span class="prod__pol"><i aria-hidden="true">+</i>${p.pol === 'derecha' ? 'derecha' : 'izquierda'}</span>` : '';
   return `<li class="prod">
@@ -64,7 +66,7 @@ function tarjeta(p) {
     <h3><a href="bateria/${slug(p)}.html" data-ficha="${p.id}">${esc(p.n)}</a></h3>
     <p class="prod__datos">${lineaDatos(p)}${pol}</p>
     <p class="prod__med">${medTxt(p) || '&nbsp;'}</p>
-    <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span>${p.ag ? `<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿cuándo os entra la ${p.n}?`)}" target="_blank" rel="noopener">Agotada</a>` : `<button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button>`}</div>
+    <div class="prod__pie"><span class="prod__precio">${eur(p.pr)}</span>${p.cons ? `<a class="btn btn--azul" href="${waStock(p)}" target="_blank" rel="noopener">Consultar stock</a>` : p.ag ? `<a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿cuándo os entra la ${p.n}?`)}" target="_blank" rel="noopener">Agotada</a>` : `<button type="button" class="btn btn--azul" data-anadir="${p.id}">Añadir</button>`}</div>
   </li>`;
 }
 
@@ -75,7 +77,10 @@ function pintar(reset = true) {
   const donde = F.q ? `baterías para «${esc(F.q)}» en todo el catálogo` : EN_TXT[F.cat];
   resultado.innerHTML = r.length ? (F.q ? `${r.length} ${r.length === 1 ? 'batería' : 'baterías'} para «${esc(F.q)}» en todo el catálogo` : `${r.length} ${EN_TXT[F.cat]}`) : `No hay ${donde} con esos filtros. Prueba a quitar alguno o <a href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, busco una batería: ' + (F.q || ''))}" target="_blank" rel="noopener">pregúntanos por WhatsApp</a>.`;
   verMas.hidden = r.length <= mostrados;
-  $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto';
+  const solar = !F.q && F.cat === 'solar';
+  $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto' || solar;
+  $('#f-pol').closest('.campo').hidden = solar;
+  $('#nota-cons').hidden = !solar;
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
   pintarFichas();
 }
@@ -91,8 +96,8 @@ function pintarFichas() {
   const conMarca = deCat.filter(p => !F.marca || p.m === F.marca);
   const gamas = [...new Set(conMarca.map(gama))].sort(porOrden(ORDEN_GAMAS));
   // en coche y camión cada marca tiene sus gamas: salen al elegir la marca. En moto el tipo vale para todas.
-  fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica');
-  fg.innerHTML = `<span>${F.cat === 'moto' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
+  fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica' && F.cat !== 'solar');
+  fg.innerHTML = `<span>${F.cat === 'moto' || F.cat === 'solar' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
 }
 $('.filtros').addEventListener('click', e => {
   const b = e.target.closest('[data-fm],[data-fg]'); if (!b) return;
@@ -104,7 +109,7 @@ $('.filtros').addEventListener('click', e => {
 // cuántas hay de cada tipo
 $$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => p.cat === el.dataset.cuenta).length; el.textContent = n + ' modelos'; });
 
-$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; $('#f-q').value = ''; pintar(); }));
+$$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; if (F.cat === 'solar') { F.pol = $('#f-pol').value = ''; F.ss = $('#f-ss').checked = false; } $('#f-q').value = ''; pintar(); }));
 $('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); pintar(); });
 $('#f-ah').addEventListener('change', e => { F.ah = e.target.value; pintar(); });
 $('#f-pol').addEventListener('change', e => { F.pol = e.target.value; pintar(); });
@@ -205,7 +210,7 @@ function polLargo(p) {
 }
 async function ponerVista(v) {
   vista = v;
-  const con3d = gl && actual.d;
+  const con3d = gl && actual.d && !actual.cons;
   if (!con3d) vista = 'foto';
   $$('.ficha__vistas [data-vista]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vista === vista)));
   $('.ficha__vistas').hidden = !con3d;
@@ -230,16 +235,20 @@ function abrirFicha(id, v = 'foto') {
   $('#ficha-t').textContent = p.n;
   $('#ficha-precio').textContent = eur(p.pr) + (p.ag ? ' · agotada' : '');
   $('#ficha-anadir').disabled = !!p.ag;
+  $('#ficha-anadir').hidden = $('#ficha-cant').hidden = !!p.cons;
+  $('#ficha-stock').hidden = !p.cons;
+  $('#ficha-stock').href = waStock(p);
+  $('#ficha-plazo').textContent = p.cons ? 'Envío a casa por 9,95 €. Te decimos el plazo antes de pagar' : 'Envío a casa en 48/72 horas por 9,95 €';
   const f = $('#ficha-foto'); f.src = `img/p/${p.id}.webp`; f.alt = p.n;
   $('#ficha-datos').innerHTML =
-    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && String(p.ah).replace('.', ',') + ' Ah') +
+    filaDato('Referencia', esc(p.mod)) + filaDato('Voltaje', (p.v || 12) + ' V') + filaDato('Capacidad', p.ah && String(p.ah).replace('.', ',') + ' Ah' + (p.cx ? ` (${p.cx})` : '')) +
     filaDato('Arranque en frío', p.en && p.en + ' A (EN)') + filaDato('Medidas', medTxt(p) ? medTxt(p) + '<br><small>largo × ancho × alto</small>' : 'Consúltanos') +
-    filaDato('Positivo', polLargo(p)) + filaDato('Tecnología', tecTxt(p)) +
+    filaDato('Positivo', p.cat !== 'solar' && polLargo(p)) + filaDato('Tecnología', tecTxt(p)) +
     filaDato('Peso', p.kg && String(p.kg).replace('.', ',') + ' kg') + filaDato('Garantía', p.gar ? p.gar + (p.gar === 1 ? ' año' : ' años') : 'Oficial del fabricante');
   $('#ficha-cant').value = 1;
   $('#ficha-pag').href = `bateria/${slug(p)}.html`;
-  $('#ficha-wa').textContent = `¿Es la de tu ${p.cat === 'moto' ? 'moto' : 'coche'}? Pregúntanos por WhatsApp`;
-  $('#ficha-wa').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${String(p.ah).replace('.', ',')} Ah) le vale a mi ${p.cat === 'moto' ? 'moto' : 'coche'}? Marca, modelo y año: `)}`;
+  $('#ficha-wa').textContent = p.cat === 'solar' ? '¿No sabes cuántos amperios necesitas? Pregúntanos por WhatsApp' : `¿Es la de tu ${p.cat === 'moto' ? 'moto' : 'coche'}? Pregúntanos por WhatsApp`;
+  $('#ficha-wa').href = p.cat === 'solar' ? `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, estoy mirando la ${p.n}. La quiero para: `)}` : `https://wa.me/${WA}?text=${encodeURIComponent(`Hola, ¿la ${p.n} (${String(p.ah).replace('.', ',')} Ah) le vale a mi ${p.cat === 'moto' ? 'moto' : 'coche'}? Marca, modelo y año: `)}`;
   if (!ficha.open) ficha.showModal();
   sug.hidden = true;
   ponerVista(v);
@@ -263,7 +272,7 @@ document.addEventListener('click', e => {
 
 // ---------- carrito ----------
 let cesta = [];
-try { cesta = JSON.parse(localStorage.getItem('sb-cesta') || '[]').filter(l => porId[l.id]); } catch (e) {}
+try { cesta = JSON.parse(localStorage.getItem('sb-cesta') || '[]').filter(l => porId[l.id] && !porId[l.id].cons); } catch (e) {}
 const dCesta = $('#cesta');
 function guardar() { try { localStorage.setItem('sb-cesta', JSON.stringify(cesta)); } catch (e) {} }
 function sumas() { const sub = cesta.reduce((s, l) => s + porId[l.id].pr * l.c, 0); return { sub, tot: sub + (cesta.length ? ENVIO : 0), n: cesta.reduce((s, l) => s + l.c, 0) }; }
@@ -281,7 +290,7 @@ function pintarCesta() {
 }
 let tAviso = 0;
 function anadir(id, c) {
-  if (porId[id] && porId[id].ag) return;
+  if (porId[id] && (porId[id].ag || porId[id].cons)) return;
   const l = cesta.find(x => x.id === id);
   if (l) l.c = Math.min(20, l.c + c); else cesta.push({ id, c });
   guardar(); pintarCesta();

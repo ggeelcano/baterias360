@@ -1,9 +1,10 @@
 // Gama de cada batería tal como la pide la tienda: Varta por colores, Exide y Tudor por línea, moto por tipo.
 // Lo usan el catálogo (js/app.js) y los bloques de marcas de la portada.
-export const ORDEN_MARCAS = ['Varta', 'Exide', 'Tudor', 'Intact', 'Yuasa', 'Hankook'];
-export const ORDEN_GAMAS = ['Black', 'Blue', 'Silver', 'Classic', 'Standard', 'Excell', 'Technica', 'Premium', 'High Tech', 'SMF', 'Prime', 'EFB', 'AGM', 'Convencional', 'Gel', 'Litio'];
+export const ORDEN_MARCAS = ['Varta', 'Exide', 'Tudor', 'Intact', 'Yuasa', 'Hankook', 'Tensite', 'Victron', 'Rolls', 'U-Power', 'Fullriver', 'Ritar', 'Numax'];
+export const ORDEN_GAMAS = ['Black', 'Blue', 'Silver', 'Classic', 'Standard', 'Excell', 'Technica', 'Premium', 'High Tech', 'SMF', 'Prime', 'EFB', 'AGM', 'Convencional', 'Gel', 'Litio', 'Plomo abierto'];
 
 export function gama(p) {
+  if (p.cat === 'solar') return p.tec;
   if (p.cat === 'moto') return p.tec || (/^(SLA|MF)$/.test(p.l) ? 'AGM' : 'Convencional');
   if (p.cat === 'nautica' || p.cat === 'clasico') return p.l;
   if (p.tec === 'AGM' || p.tec === 'EFB') return p.tec;
