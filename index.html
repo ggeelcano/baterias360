@@ -16,7 +16,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=3">
 <script>
   // las medidas en 3D de la ficha solo si el navegador tiene WebGL
   (function () { try { var c = document.createElement('canvas'); if (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) document.documentElement.classList.add('gl'); } catch (e) {} })();
@@ -71,9 +71,10 @@
 <main id="contenido">
 
   <!-- PORTADA: BANNER CON LAS MARCAS -->
-  <section class="banner" id="portada" aria-roledescription="carrusel" aria-label="Nuestras marcas">
+  <section class="banner navidad" id="portada" aria-roledescription="carrusel" aria-label="Nuestras marcas">
     <div class="banner__pista" id="banner" tabindex="0">
       <article class="lam lam--todo" role="group" aria-roledescription="diapositiva" aria-label="1 de 4">
+        <span class="nieva" aria-hidden="true"></span>
         <div class="envoltura lam__in">
           <div class="lam__tx">
             <img class="lam__logo" src="img/logo.png" alt="Baterías 360" width="450" height="162">
@@ -82,10 +83,12 @@
             <p class="lam__marcas"><img src="img/marca-30.webp" alt="Varta" width="420" height="72"><img src="img/marca-32.webp" alt="Exide" width="216" height="72"><img src="img/marca-29.webp" alt="Tudor" width="274" height="72"></p>
             <button type="button" class="btn btn--azul" data-cat="coche">Ver baterías de coche</button>
           </div>
-          <img class="lam__foto" src="img/banner-todo.webp?v=2" alt="Baterías Exide AGM, Varta AGM y Tudor High Tech" width="1760" height="580" fetchpriority="high">
+          <p class="lam__fiestas">Felices fiestas</p>
+          <img class="lam__foto" src="img/banner-todo-nieve.webp" alt="Baterías Exide AGM, Varta AGM y Tudor High Tech" width="1760" height="580" fetchpriority="high">
         </div>
       </article>
       <article class="lam lam--varta" role="group" aria-roledescription="diapositiva" aria-label="2 de 4">
+        <span class="nieva" aria-hidden="true"></span>
         <div class="envoltura lam__in">
           <div class="lam__tx">
             <span class="lam__placa"><img src="img/marca-30.webp" alt="Varta" width="420" height="72"></span>
@@ -93,10 +96,11 @@
             <p>Baterías Varta para coche desde <b data-desde="Varta"></b>, IVA incluido.</p>
             <button type="button" class="btn btn--blanco" data-marca="Varta">Ver las Varta</button>
           </div>
-          <img class="lam__foto" src="img/banner-varta.webp?v=2" alt="Baterías Varta SLI, AGM y EFB" width="1760" height="580" loading="lazy">
+          <img class="lam__foto" src="img/banner-varta-nieve.webp" alt="Baterías Varta SLI, AGM y EFB" width="1760" height="580" loading="lazy">
         </div>
       </article>
       <article class="lam lam--exide" role="group" aria-roledescription="diapositiva" aria-label="3 de 4">
+        <span class="nieva" aria-hidden="true"></span>
         <div class="envoltura lam__in">
           <div class="lam__tx">
             <span class="lam__placa"><img src="img/marca-32.webp" alt="Exide" width="216" height="72"></span>
@@ -104,10 +108,11 @@
             <p>Baterías Exide para coche desde <b data-desde="Exide"></b>, IVA incluido.</p>
             <button type="button" class="btn btn--blanco" data-marca="Exide">Ver las Exide</button>
           </div>
-          <img class="lam__foto" src="img/banner-exide.webp?v=2" alt="Baterías Exide Classic, AGM y Premium" width="1760" height="580" loading="lazy">
+          <img class="lam__foto" src="img/banner-exide-nieve.webp" alt="Baterías Exide Classic, AGM y Premium" width="1760" height="580" loading="lazy">
         </div>
       </article>
       <article class="lam lam--tudor" role="group" aria-roledescription="diapositiva" aria-label="4 de 4">
+        <span class="nieva" aria-hidden="true"></span>
         <div class="envoltura lam__in">
           <div class="lam__tx">
             <span class="lam__placa"><img src="img/marca-29.webp" alt="Tudor" width="274" height="72"></span>
@@ -115,7 +120,7 @@
             <p>Baterías Tudor para coche desde <b data-desde="Tudor"></b>, IVA incluido.</p>
             <button type="button" class="btn btn--blanco" data-marca="Tudor">Ver las Tudor</button>
           </div>
-          <img class="lam__foto" src="img/banner-tudor.webp?v=2" alt="Baterías Tudor Standard, High Tech y EFB" width="1760" height="580" loading="lazy">
+          <img class="lam__foto" src="img/banner-tudor-nieve.webp" alt="Baterías Tudor Standard, High Tech y EFB" width="1760" height="580" loading="lazy">
         </div>
       </article>
     </div>
@@ -123,6 +128,10 @@
     <button type="button" class="banner__fl banner__fl--der" data-lam="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg></button>
     <div class="banner__ptos"><button type="button" data-pto="0" aria-label="Todas las marcas" aria-current="true"></button><button type="button" data-pto="1" aria-label="Varta"></button><button type="button" data-pto="2" aria-label="Exide"></button><button type="button" data-pto="3" aria-label="Tudor"></button></div>
   </section>
+  <script>
+    // la decoración de Navidad se quita sola el 7 de enero de 2027
+    if (Date.now() >= new Date(2027, 0, 7)) { var po = document.getElementById('portada'); po.classList.remove('navidad'); po.querySelectorAll('.lam__foto').forEach(function (f) { f.src = f.getAttribute('src').replace('-nieve.webp', '.webp?v=2'); }); }
+  </script>
 
   <!-- MARCAS Y GAMAS -->
   <section class="bloque" id="marcas" aria-labelledby="t-marcas">

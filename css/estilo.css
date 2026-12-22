@@ -126,6 +126,24 @@ p{margin:0 0 1em}
 .fichas button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
 .fichas button[aria-pressed="true"] small{color:#d5deee}
 
+/* banner: decoración de Navidad (hasta el 6 de enero) */
+.nieva,.lam__fiestas{display:none}
+.navidad .lam--todo{--nv:url(../img/navidad-todo.webp);--nvm:url(../img/navidad-todo-m.webp)}
+.navidad .lam--varta{--nv:url(../img/navidad-varta.webp);--nvm:url(../img/navidad-varta-m.webp)}
+.navidad .lam--exide{--nv:url(../img/navidad-exide.webp);--nvm:url(../img/navidad-exide-m.webp)}
+.navidad .lam--tudor{--nv:url(../img/navidad-tudor.webp);--nvm:url(../img/navidad-tudor-m.webp)}
+.navidad .lam{position:relative;isolation:isolate;background:linear-gradient(105deg,var(--c1) 0 var(--corte,40%),var(--ry) calc(var(--corte,40%) + 1px) calc(var(--corte,40%) + 1.4%),transparent calc(var(--corte,40%) + 1.4% + 1px)),var(--nv) right center/auto 100% no-repeat,var(--c2)}
+.navidad .lam__in{position:relative;z-index:1}
+.navidad .lam__tx,.navidad .lam__foto{grid-row:1}
+.navidad .lam__foto{grid-column:2}
+.navidad .lam__fiestas{display:block;grid-column:2;grid-row:1;align-self:start;width:calc(100% + max(0px,(100vw - var(--ancho))/2 - 84px));margin:0;color:#fff;font-size:2.3rem;font-weight:700;line-height:1.1;letter-spacing:-.01em;text-align:center;text-shadow:0 2px 14px rgba(8,22,60,.7)}
+.navidad .nieva{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;clip-path:polygon(47% 0,100% 0,100% 100%,40% 100%)}
+.nieva::before,.nieva::after{content:"";position:absolute;left:0;right:0;top:-520px;bottom:0;background-repeat:repeat}
+.nieva::before{background-image:radial-gradient(circle at 40px 60px,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 190px 210px,#fff 0 1.3px,transparent 2.3px),radial-gradient(circle at 120px 370px,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 290px 470px,#fff 0 1.4px,transparent 2.4px);background-size:340px 520px;opacity:.75;animation:nieva 19s linear infinite}
+.nieva::after{background-image:radial-gradient(circle at 90px 140px,#fff 0 2.6px,transparent 4.2px),radial-gradient(circle at 330px 30px,#fff 0 2.2px,transparent 3.8px),radial-gradient(circle at 410px 330px,#fff 0 3px,transparent 4.8px),radial-gradient(circle at 210px 440px,#fff 0 2.3px,transparent 3.9px);background-size:470px 520px;opacity:.85;animation:nieva 12s linear infinite}
+@keyframes nieva{to{transform:translate3d(0,520px,0)}}
+@media (prefers-reduced-motion:reduce){.nieva::before,.nieva::after{animation:none}}
+
 /* categorías */
 .cats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .cats a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 14px 18px;border:1px solid var(--linea);border-radius:var(--r);text-decoration:none;color:var(--tx);background:#fff;transition:border-color .15s,box-shadow .15s}
@@ -258,9 +276,10 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
 @media (max-width:1399px) and (min-width:1101px){
   .menu__ul a{padding:14px 11px;font-size:.92rem}
   .lam__in{padding-left:66px;padding-right:66px}
-  .lam__foto{width:100%}
+  .lam__foto,.navidad .lam__fiestas{width:100%}
 }
 @media (max-width:1100px){
+  .navidad .lam__fiestas{font-size:1.8rem}
   .banner__fl{display:none}
   .lam__in{min-height:360px;gap:9%}
   .lam__tx h1{font-size:2rem}
@@ -311,6 +330,10 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
   .lam__marcas img{height:auto;width:auto;max-width:31%;max-height:22px}
   .lam__marcas img:nth-child(3){height:auto}
   .lam .btn{width:100%}
+  .navidad .lam{background:linear-gradient(174deg,transparent 0 212px,var(--ry) 213px 220px,var(--c1) 221px),var(--nv) center top/auto 236px no-repeat,var(--c2)}
+  .navidad .lam__fiestas{position:absolute;top:13px;left:0;right:0;width:auto;font-size:1.5rem}
+  .navidad .nieva{clip-path:polygon(0 0,100% 0,100% 175px,0 212px)}
+  .navidad .lam--todo .lam__foto{height:134px;margin-top:56px}
   .fila-marca__cab img{height:28px}
   .gamas,.gamas--6{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}
   .gamas::-webkit-scrollbar{display:none}
@@ -375,3 +398,6 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
 .cesta__ok h3{font-size:1.35rem;margin:10px 0 4px}
 .cesta__ok .btn{margin-top:12px}
 .cesta__datos .form__fila.uno{grid-template-columns:1fr}
+@media (min-width:1500px){.navidad .lam__in{min-height:480px}.navidad .lam--todo .lam__foto{align-self:end;margin-bottom:-6px}}
+@media (min-width:2100px){.navidad .lam--todo .lam__foto,.navidad .lam__fiestas{width:1060px}}
+@media (max-width:440px){.navidad .lam--todo .lam__foto{height:190px;margin-top:0}.navidad .lam{background:linear-gradient(174deg,transparent 0 212px,var(--ry) 213px 220px,var(--c1) 221px),var(--nvm) center top/auto 236px no-repeat,var(--c2)}}
