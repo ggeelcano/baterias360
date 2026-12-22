@@ -70,6 +70,33 @@ function tarjeta(p) {
   </li>`;
 }
 
+// ---------- foto de cada apartado, encima de los filtros ----------
+const ZONA = {
+  coche: ['Baterías de coche', 'para coche', 'Convencionales, EFB y AGM para Start-Stop.'],
+  moto: ['Baterías de moto', 'para moto', 'AGM, gel, litio y convencionales.'],
+  camion: ['Baterías de camión y agrícola', 'para camión y agrícola', 'Para camiones, tractores y maquinaria.'],
+  nautica: ['Baterías de náutica y caravanas', 'para náutica y caravanas', 'Para barcos, caravanas y autocaravanas.'],
+  solar: ['Baterías para energía solar', 'para energía solar', 'Para placas solares en casa, en el campo o en la caravana.'],
+  clasico: ['Baterías para clásicos de 6 V', 'para clásicos de 6 V', 'Para coches antiguos de 6 voltios.'],
+};
+const LOGOS = { Varta: ['30', 420], Exide: ['32', 216], Tudor: ['29', 274] };
+const zona = $('#zona'), zFoto = $('#zona-foto'), zPlaca = $('#zona-placa');
+function pintarZona() {
+  const [t, para, s] = ZONA[F.cat], m = F.q ? '' : F.marca, logo = LOGOS[m];
+  const deMarca = !!logo && F.cat === 'coche'; // en coche, las tres grandes salen con sus baterías; en el resto, la foto del apartado y el logo
+  zona.className = 'zona' + (F.q || deMarca ? ' zona--bat' : '') + (logo ? ' zona--' + m.toLowerCase() : '');
+  const f = F.q ? 'banner-todo' : deMarca ? 'banner-' + m.toLowerCase() : 'zona-' + F.cat;
+  if (!zFoto.src.endsWith('/' + f + '.webp')) {
+    zFoto.srcset = F.q || deMarca ? '' : `img/${f}-m.webp 760w, img/${f}.webp 1200w`;
+    zFoto.src = `img/${f}.webp`;
+  }
+  zPlaca.hidden = !m;
+  zPlaca.innerHTML = logo ? `<img src="img/marca-${logo[0]}.webp" alt="${m}" width="${logo[1]}" height="72">` : esc(m);
+  $('#zona-t').textContent = F.q ? 'Resultados de tu búsqueda' : m ? `Baterías ${m} ${para}` : t;
+  const gs = m ? [...new Set(PRODUCTOS.filter(p => p.cat === F.cat && p.m === m).map(gama))].filter(Boolean).sort(porOrden(ORDEN_GAMAS)) : [];
+  $('#zona-s').textContent = F.q ? 'Buscamos en todo el catálogo, no solo en un apartado.' : m ? gs.join(', ').replace(/, ([^,]+)$/, ' y $1') : s;
+}
+
 function pintar(reset = true) {
   if (reset) mostrados = POR_PAG;
   const r = filtrar();
@@ -83,6 +110,7 @@ function pintar(reset = true) {
   $('#nota-cons').hidden = !solar;
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
   pintarFichas();
+  pintarZona();
 }
 
 // botones de marca y de gama: solo los que existen en la categoría elegida
@@ -110,7 +138,7 @@ $('.filtros').addEventListener('click', e => {
 $$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => p.cat === el.dataset.cuenta).length; el.textContent = n + ' modelos'; });
 
 $$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; if (F.cat === 'solar') { F.pol = $('#f-pol').value = ''; F.ss = $('#f-ss').checked = false; } $('#f-q').value = ''; pintar(); }));
-$('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); pintar(); });
+$('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); if (F.q) F.marca = F.gama = ''; pintar(); });
 $('#f-ah').addEventListener('change', e => { F.ah = e.target.value; pintar(); });
 $('#f-pol').addEventListener('change', e => { F.pol = e.target.value; pintar(); });
 $('#f-orden').addEventListener('change', e => { F.orden = e.target.value; pintar(); });

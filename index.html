@@ -16,7 +16,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=4">
+<link rel="stylesheet" href="css/estilo.css?v=5">
 <script>
   // las medidas en 3D de la ficha solo si el navegador tiene WebGL
   (function () { try { var c = document.createElement('canvas'); if (window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) document.documentElement.classList.add('gl'); } catch (e) {} })();
@@ -180,6 +180,10 @@
     <div class="envoltura">
       <h2 class="titulo" id="t-tienda"><span>Todas las baterías</span></h2>
       <p class="intro">Busca por la referencia que trae tu batería vieja (D24, TB602, E11…) o filtra por amperios y por el lado del positivo.</p>
+      <div class="zona" id="zona">
+        <img class="zona__foto" id="zona-foto" src="img/zona-coche.webp" srcset="img/zona-coche-m.webp 760w, img/zona-coche.webp 1200w" sizes="(max-width:899px) 100vw, 820px" alt="" width="1200" height="550" loading="lazy">
+        <div class="zona__tx"><span class="lam__placa" id="zona-placa" hidden></span><h3 id="zona-t">Baterías de coche</h3><p id="zona-s"></p></div>
+      </div>
       <div class="filtros" role="group" aria-label="Filtros">
         <div class="filtros__tabs" role="tablist" aria-label="Tipo">
           <button type="button" role="tab" data-tab="coche" aria-selected="true">Coche</button>
@@ -345,6 +349,6 @@
 
 <div class="aviso-cesta" id="aviso-cesta" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

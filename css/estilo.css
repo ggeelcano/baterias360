@@ -152,6 +152,21 @@ p{margin:0 0 1em}
 .cats b{font-size:1.05rem;text-align:center}
 .cats span{color:var(--gris2);font-size:.88rem}
 
+/* foto de cada apartado del catálogo: mismo corte en diagonal que el banner */
+.zona{--c1:var(--azul);--ry:var(--rojo);--c2:var(--azul2);--luz:transparent;position:relative;display:flex;align-items:center;min-height:290px;margin-bottom:16px;border-radius:var(--r);overflow:hidden;color:#fff;background:radial-gradient(ellipse 34% 70% at 71% 52%,var(--luz),transparent),var(--c2)}
+.zona--varta{--luz:#3579cf;--c1:#0a2d61;--ry:#ffd400;--c2:#15509f}
+.zona--exide{--luz:#fff;--c1:#11151d;--ry:#3fb4ee;--c2:#d9e9f6}
+.zona--tudor{--luz:#fff;--c1:#b30f1a;--ry:#20242c;--c2:#e9ebef}
+.zona::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,var(--c1) 0 40%,var(--ry) calc(40% + 1px) 41%,transparent calc(41% + 1px))}
+.zona__foto{position:absolute;right:0;top:0;width:65%;height:100%;object-fit:cover;object-position:50% 58%}
+.zona--bat .zona__foto{width:56%;right:1.5%;object-fit:contain;object-position:50% 50%;padding:14px 0}
+.zona__tx{position:relative;z-index:2;width:37%;padding:24px 0 24px 32px}
+.zona h3{font-size:1.75rem;letter-spacing:-.01em;margin:0 0 8px}
+.zona p{margin:0;font-size:1.02rem;line-height:1.45}
+.zona .lam__placa{height:56px;margin-bottom:14px;color:var(--tx);font-size:1.3rem;font-weight:700}
+.zona .lam__placa[hidden]{display:none}
+.zona .lam__placa img{height:28px}
+
 /* filtros */
 .filtros{background:#fff;border:1px solid var(--linea);border-radius:var(--r);margin-bottom:18px}
 .filtros__tabs{display:flex;border-bottom:1px solid var(--linea);overflow-x:auto}
@@ -294,6 +309,10 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
   .menu__ul{overflow-x:auto}
   .menu__ul a{padding:13px 12px;font-size:.9rem}
   .productos{grid-template-columns:repeat(3,1fr)}
+  .zona{min-height:220px}
+  .zona h3{font-size:1.4rem}
+  .zona p{font-size:.95rem}
+  .zona__tx{padding-left:22px}
   .filtros__fila{grid-template-columns:1fr 1fr 1fr}
   .campo--q{grid-column:1/-1}
 }
@@ -350,6 +369,16 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
   .cats a{padding:10px 8px 12px}
   .cats li:last-child:nth-child(odd) img{max-width:130px}
   .cats b{font-size:.95rem;text-align:center}
+  .zona{display:block;min-height:0;background:var(--c1);margin-bottom:12px}
+  .zona::before{display:none}
+  .zona__foto,.zona--bat .zona__foto{position:static;display:block;width:100%;height:auto;aspect-ratio:2.35;padding:0;border-bottom:4px solid var(--ry)}
+  .zona--varta.zona--bat .zona__foto,.zona--exide.zona--bat .zona__foto,.zona--tudor.zona--bat .zona__foto{padding:52px 16px 6px;aspect-ratio:2}
+  .zona--bat .zona__foto{padding:12px 16px;background:radial-gradient(ellipse 50% 70% at 50% 52%,var(--luz),transparent),var(--c2)}
+  .zona__tx{position:static;width:auto;padding:12px 14px 14px}
+  .zona h3{font-size:1.2rem;margin-bottom:2px}
+  .zona p{font-size:.92rem}
+  .zona .lam__placa{position:absolute;left:12px;top:12px;height:40px;padding:0 12px;margin:0;font-size:1.05rem}
+  .zona .lam__placa img{height:20px}
   .filtros__fila{grid-template-columns:1fr 1fr;padding:12px;gap:10px}
   .filtros__tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
   .filtros__tabs button:last-child:nth-child(odd){grid-column:1/-1}
@@ -403,3 +432,4 @@ dialog::backdrop{background:rgba(15,22,40,.55)}
 @media (min-width:1500px){.navidad .lam__in{min-height:480px}.navidad .lam--todo .lam__foto{align-self:end;margin-bottom:-6px}}
 @media (min-width:2100px){.navidad .lam--todo .lam__foto,.navidad .lam__fiestas{width:1060px}}
 @media (max-width:440px){.navidad .lam--todo .lam__foto{height:190px;margin-top:0}.navidad .lam{background:linear-gradient(174deg,transparent 0 212px,var(--ry) 213px 220px,var(--c1) 221px),var(--nvm) center top/auto 236px no-repeat,var(--c2)}}
+@media (min-width:600px) and (max-width:899px){.zona .zona__foto.zona__foto{aspect-ratio:3.1}.zona--bat .zona__foto.zona__foto.zona__foto{padding:12px 16px 12px 190px}}
