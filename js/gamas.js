@@ -3,10 +3,14 @@
 export const ORDEN_MARCAS = ['Varta', 'Exide', 'Tudor', 'Intact', 'Yuasa', 'Hankook', 'Tensite', 'Victron', 'Rolls', 'U-Power', 'Fullriver', 'Ritar', 'Numax'];
 export const ORDEN_GAMAS = ['Black', 'Blue', 'Silver', 'Classic', 'Standard', 'Excell', 'Technica', 'Premium', 'High Tech', 'SMF', 'Prime', 'EFB', 'AGM', 'Convencional', 'Gel', 'Litio', 'Plomo abierto'];
 
+// algunas solares salen también en náutica y caravanas (tb)
+export const esDe = (p, c) => p.cat === c || p.tb === c;
+
 export function gama(p) {
   if (p.cat === 'solar') return p.tec;
   if (p.cat === 'moto') return p.tec || (/^(SLA|MF)$/.test(p.l) ? 'AGM' : 'Convencional');
-  if (p.cat === 'nautica' || p.cat === 'clasico') return p.l;
+  if (p.cat === 'nautica') return p.tec || 'Convencional';
+  if (p.cat === 'clasico') return p.l;
   if (p.tec === 'AGM' || p.tec === 'EFB') return p.tec;
   if (p.m === 'Varta' && p.cat === 'coche') return /Black/.test(p.l) ? 'Black' : /Silver/.test(p.l) ? 'Silver' : 'Blue';
   if (p.m === 'Exide' && !p.l) return 'Excell';

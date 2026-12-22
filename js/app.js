@@ -1,6 +1,6 @@
 // Tienda: banner, marcas y gamas, buscador, filtros, ficha, carrito y pedido.
 import { PRODUCTOS, CAT_TXT } from './datos.js';
-import { gama, porOrden, ORDEN_MARCAS, ORDEN_GAMAS, ESCAPARATE } from './gamas.js';
+import { gama, esDe, porOrden, ORDEN_MARCAS, ORDEN_GAMAS, ESCAPARATE } from './gamas.js';
 
 const WA = '34617491515';
 const ENVIO = 9.95;
@@ -37,13 +37,14 @@ function coincide(p, q) {
 // ---------- catálogo y filtros ----------
 const F = { cat: 'coche', q: '', marca: '', gama: '', ah: '', pol: '', ss: false, orden: 'dest' };
 const DEST = [165, 166, 167, 203, 268, 288, 297, 500010, 500014, 500027, 500056, 500009, 500036, 500012, 500032]; // las más vendidas, primero; en solar, una de cada tipo
+const DEST_N = [108145, 500010, 500139, 500027, 367, 152227, 500009, 107054, 500031, 166265, 500140, 500081]; // náutica y caravanas: mezcla de las que hay en 48/72 h y las de consultar
 const EN_TXT = { coche: 'baterías de coche', camion: 'baterías de camión y agrícola', moto: 'baterías de moto', nautica: 'baterías de náutica y caravanas', clasico: 'baterías clásicas de 6 V', solar: 'baterías para energía solar' };
 const POR_PAG = 12;
 let mostrados = POR_PAG;
 const lista = $('#productos'), resultado = $('#resultado'), verMas = $('#ver-mas');
 
 function filtrar() {
-  let r = PRODUCTOS.filter(p => (F.q ? true : p.cat === F.cat));
+  let r = PRODUCTOS.filter(p => (F.q ? true : esDe(p, F.cat)));
   if (F.q) r = r.filter(p => coincide(p, F.q));
   if (F.marca) r = r.filter(p => p.m === F.marca);
   if (F.gama && !F.q) r = r.filter(p => gama(p) === F.gama);
@@ -51,7 +52,7 @@ function filtrar() {
   if (F.pol) r = r.filter(p => p.pol === F.pol);
   if (F.ss) r = r.filter(p => (p.tec === 'AGM' || p.tec === 'EFB') && !p.aux && p.cat !== 'moto' && p.cat !== 'solar');
   const o = F.orden;
-  const dest = p => { const i = DEST.indexOf(p.id); return i < 0 ? 99 : i; };
+  const D = F.cat === 'nautica' && !F.q ? DEST_N : DEST, dest = p => { const i = D.indexOf(p.id); return i < 0 ? 99 : i; };
   r.sort((a, b) => (!!a.ag - !!b.ag) || (o === 'pr' ? a.pr - b.pr : o === '-pr' ? b.pr - a.pr : o === 'dest' ? (dest(a) - dest(b)) || (a.ah - b.ah) || (a.pr - b.pr) : (a.ah - b.ah) || (a.pr - b.pr)));
   return r;
 }
@@ -86,14 +87,14 @@ function pintarZona() {
   const deMarca = !!logo && F.cat === 'coche'; // en coche, las tres grandes salen con sus baterías; en el resto, la foto del apartado y el logo
   zona.className = 'zona' + (F.q || deMarca ? ' zona--bat' : '') + (logo ? ' zona--' + m.toLowerCase() : '');
   const f = F.q ? 'banner-todo' : deMarca ? 'banner-' + m.toLowerCase() : 'zona-' + F.cat;
-  if (!zFoto.src.endsWith('/' + f + '.webp')) {
-    zFoto.srcset = F.q || deMarca ? '' : `img/${f}-m.webp 760w, img/${f}.webp 1200w`;
-    zFoto.src = `img/${f}.webp`;
+  if (!zFoto.src.endsWith('/' + f + '.webp?v=2')) {
+    zFoto.srcset = F.q || deMarca ? '' : `img/${f}-m.webp?v=2 760w, img/${f}.webp?v=2 1200w`;
+    zFoto.src = `img/${f}.webp?v=2`;
   }
   zPlaca.hidden = !m;
   zPlaca.innerHTML = logo ? `<img src="img/marca-${logo[0]}.webp" alt="${m}" width="${logo[1]}" height="72">` : esc(m);
   $('#zona-t').textContent = F.q ? 'Resultados de tu búsqueda' : m ? `Baterías ${m} ${para}` : t;
-  const gs = m ? [...new Set(PRODUCTOS.filter(p => p.cat === F.cat && p.m === m).map(gama))].filter(Boolean).sort(porOrden(ORDEN_GAMAS)) : [];
+  const gs = m ? [...new Set(PRODUCTOS.filter(p => esDe(p, F.cat) && p.m === m).map(gama))].filter(Boolean).sort(porOrden(ORDEN_GAMAS)) : [];
   $('#zona-s').textContent = F.q ? 'Buscamos en todo el catálogo, no solo en un apartado.' : m ? gs.join(', ').replace(/, ([^,]+)$/, ' y $1') : s;
 }
 
@@ -107,7 +108,7 @@ function pintar(reset = true) {
   const solar = !F.q && F.cat === 'solar';
   $('#f-ss').closest('label').hidden = !F.q && F.cat === 'moto' || solar;
   $('#f-pol').closest('.campo').hidden = solar;
-  $('#nota-cons').hidden = !solar;
+  $('#nota-cons').hidden = !(solar || !F.q && F.cat === 'nautica');
   $$('.filtros__tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(!F.q && b.dataset.tab === F.cat)));
   pintarFichas();
   pintarZona();
@@ -115,7 +116,7 @@ function pintar(reset = true) {
 
 // botones de marca y de gama: solo los que existen en la categoría elegida
 function pintarFichas() {
-  const deCat = PRODUCTOS.filter(p => p.cat === F.cat);
+  const deCat = PRODUCTOS.filter(p => esDe(p, F.cat));
   const marcas = [...new Set(deCat.map(p => p.m))].sort(porOrden(ORDEN_MARCAS));
   const boton = (tipo, v, t, n) => `<button type="button" data-${tipo}="${esc(v)}" aria-pressed="${F[tipo === 'fm' ? 'marca' : 'gama'] === v}">${esc(t)}${n ? ` <small>${n}</small>` : ''}</button>`;
   const fm = $('#f-marcas'), fg = $('#f-gamas');
@@ -125,7 +126,7 @@ function pintarFichas() {
   const gamas = [...new Set(conMarca.map(gama))].sort(porOrden(ORDEN_GAMAS));
   // en coche y camión cada marca tiene sus gamas: salen al elegir la marca. En moto el tipo vale para todas.
   fg.hidden = !!F.q || gamas.length < 2 || (!F.marca && F.cat !== 'moto' && F.cat !== 'nautica' && F.cat !== 'solar');
-  fg.innerHTML = `<span>${F.cat === 'moto' || F.cat === 'solar' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
+  fg.innerHTML = `<span>${F.cat === 'moto' || F.cat === 'solar' || F.cat === 'nautica' ? 'Tipo' : 'Gama'}</span>` + boton('fg', '', 'Todas') + gamas.map(g => boton('fg', g, g, conMarca.filter(p => gama(p) === g).length)).join('');
 }
 $('.filtros').addEventListener('click', e => {
   const b = e.target.closest('[data-fm],[data-fg]'); if (!b) return;
@@ -135,7 +136,7 @@ $('.filtros').addEventListener('click', e => {
 });
 
 // cuántas hay de cada tipo
-$$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => p.cat === el.dataset.cuenta).length; el.textContent = n + ' modelos'; });
+$$('[data-cuenta]').forEach(el => { const n = PRODUCTOS.filter(p => esDe(p, el.dataset.cuenta)).length; el.textContent = n + ' modelos'; });
 
 $$('.filtros__tabs [data-tab]').forEach(b => b.addEventListener('click', () => { F.cat = b.dataset.tab; F.q = ''; F.marca = ''; F.gama = ''; if (F.cat === 'solar') { F.pol = $('#f-pol').value = ''; F.ss = $('#f-ss').checked = false; } $('#f-q').value = ''; pintar(); }));
 $('#f-q').addEventListener('input', e => { F.q = e.target.value.trim(); if (F.q) F.marca = F.gama = ''; pintar(); });
